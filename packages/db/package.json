@@ -1,0 +1,23 @@
+{
+	"name": "@mainer/db",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./*": "./src/*.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit -p .",
+		"generate": "drizzle-kit generate",
+		"migrate": "drizzle-kit migrate"
+	},
+	"dependencies": {
+		"@mainer/core": "workspace:*",
+		"drizzle-orm": "^0.45.1",
+		"postgres": "^3.4.7",
+		"zod": "^4.3.6"
+	},
+	"devDependencies": {
+		"drizzle-kit": "^0.31.9"
+	}
+}

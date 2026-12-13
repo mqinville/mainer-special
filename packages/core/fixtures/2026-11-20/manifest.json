@@ -1,0 +1,12 @@
+{
+  "day": "2026-11-20",
+  "recorded_at_utc": "2026-12-13T22:42:10+00:00",
+  "no_game": true,
+  "responses": {
+    "https://api-web.nhle.com/v1/score/2026-11-20": {
+      "status": 200,
+      "file": "responses/3a9ba15aaa9bd5e29b69.gz",
+      "bytes": 2501
+    }
+  }
+}

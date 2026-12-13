@@ -1,0 +1,16 @@
+{
+	"name": "@mainer/core",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./fixtures/replay": "./fixtures/replay.ts",
+		"./*": "./src/*.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit -p ."
+	},
+	"dependencies": {
+		"zod": "^4.3.6"
+	}
+}

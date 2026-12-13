@@ -1,0 +1,25 @@
+{
+	"name": "mainer-special",
+	"private": true,
+	"type": "module",
+	"workspaces": ["apps/*", "packages/*"],
+	"scripts": {
+		"test": "bun test",
+		"check": "biome check .",
+		"typecheck": "bun run --filter '*' typecheck",
+		"dev": "bun run --filter web dev",
+		"build": "bun run --filter web build",
+		"db:generate": "bun run --filter @mainer/db generate",
+		"db:migrate": "bun run --filter @mainer/db migrate",
+		"db:import": "bun run packages/db/src/import-legacy.ts",
+		"ingest:snapshot": "bun run packages/ingest/src/cli/snapshot.ts",
+		"ingest:slate": "bun run packages/ingest/src/cli/slate.ts",
+		"ingest:backtest": "bun run packages/ingest/src/cli/backtest.ts",
+		"fixtures:record": "python3 packages/core/fixtures/record.py record --day"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.4.5",
+		"@types/bun": "latest",
+		"typescript": "^6.0.2"
+	}
+}

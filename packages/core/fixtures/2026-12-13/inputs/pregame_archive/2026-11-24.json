@@ -1,0 +1,44 @@
+{
+  "schema_version": "mainer-pregame-v1",
+  "slate_date_eastern": "2026-11-24",
+  "captured_at_utc": "2026-11-24T22:55:44.293016+00:00",
+  "data_snapshot_as_of": "2026-11-24",
+  "method": "Up to 8 historical player-market screens: evidence alignment, usage momentum, then observed L10/L5; maximum 2 per matchup, 3 per market, 1 per player. No odds or projected probabilities.",
+  "rules": "First saved pregame snapshot only. Do not retroactively backfill past days.",
+  "candidates": [
+    {
+      "game_id": "2026020385",
+      "start_utc": "2026-11-25T01:00:00+00:00",
+      "away": "VGK",
+      "home": "EDM",
+      "team": "VGK",
+      "player": "Trevor Connelly",
+      "source_player_id": "5092",
+      "market": "sog2",
+      "l10_hits": 8,
+      "l10_games": 10,
+      "l5_hits": 5,
+      "l5_games": 5,
+      "evidence_tier": "history",
+      "momentum": "rising",
+      "opponent_percentile": 31.2
+    },
+    {
+      "game_id": "2026020385",
+      "start_utc": "2026-11-25T01:00:00+00:00",
+      "away": "VGK",
+      "home": "EDM",
+      "team": "VGK",
+      "player": "Jack Eichel",
+      "source_player_id": "4736",
+      "market": "points1",
+      "l10_hits": 8,
+      "l10_games": 10,
+      "l5_hits": 4,
+      "l5_games": 5,
+      "evidence_tier": "history",
+      "momentum": "rising",
+      "opponent_percentile": 31.2
+    }
+  ]
+}
