@@ -1,29 +1,22 @@
 {
-  "projectName": "web",
-  "mode": "file-router",
-  "bundler": "vite",
-  "typescript": true,
-  "tailwind": true,
-  "packageManager": "bun",
-  "git": false,
-  "install": true,
-  "intent": false,
-  "addOnOptions": {
-    "drizzle": {
-      "database": "postgresql"
-    }
-  },
-  "projectPreset": "default",
-  "routerOnly": false,
-  "includeExamples": false,
-  "version": 1,
-  "framework": "react",
-  "chosenAddOns": [
-    "shadcn",
-    "tanstack-query",
-    "table",
-    "drizzle",
-    "t3env",
-    "biome"
-  ]
+	"projectName": "web",
+	"mode": "file-router",
+	"bundler": "vite",
+	"typescript": true,
+	"tailwind": true,
+	"packageManager": "bun",
+	"git": false,
+	"install": true,
+	"intent": false,
+	"addOnOptions": {
+		"drizzle": {
+			"database": "postgresql"
+		}
+	},
+	"projectPreset": "default",
+	"routerOnly": false,
+	"includeExamples": false,
+	"version": 1,
+	"framework": "react",
+	"chosenAddOns": ["shadcn", "tanstack-query", "table", "drizzle", "t3env", "biome"]
 }

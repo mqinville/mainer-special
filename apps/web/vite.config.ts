@@ -1,14 +1,17 @@
-import { defineConfig } from 'vite'
-import { devtools } from '@tanstack/devtools-vite'
+import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig, loadEnv } from "vite";
 
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
-import viteReact from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-
-const config = defineConfig({
-  resolve: { tsconfigPaths: true },
-  plugins: [devtools(), tailwindcss(), tanstackStart(), viteReact()],
-})
-
-export default config
+export default defineConfig(({ mode }) => {
+	// Server-only variables (DATABASE_URL) live in the repo-root .env; already-set
+	// process variables win. Only VITE_-prefixed values ever reach the client.
+	for (const [key, value] of Object.entries(loadEnv(mode, repoRoot, ""))) process.env[key] ??= value;
+	return {
+		resolve: { tsconfigPaths: true },
+		plugins: [tailwindcss(), tanstackStart(), viteReact()],
+	};
+});

@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ObservatoryRouteImport } from './routes/observatory'
+import { Route as SlateDayRouteImport } from './routes/slate.$day'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ObservatoryRoute = ObservatoryRouteImport.update({
+  id: '/observatory',
+  path: '/observatory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlateDayRoute = SlateDayRouteImport.update({
+  id: '/slate/$day',
+  path: '/slate/$day',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/observatory': typeof ObservatoryRoute
+  '/slate/$day': typeof SlateDayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/observatory': typeof ObservatoryRoute
+  '/slate/$day': typeof SlateDayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/observatory': typeof ObservatoryRoute
+  '/slate/$day': typeof SlateDayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/observatory' | '/slate/$day'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/observatory' | '/slate/$day'
+  id: '__root__' | '/' | '/observatory' | '/slate/$day'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ObservatoryRoute: typeof ObservatoryRoute
+  SlateDayRoute: typeof SlateDayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/observatory': {
+      id: '/observatory'
+      path: '/observatory'
+      fullPath: '/observatory'
+      preLoaderRoute: typeof ObservatoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/slate/$day': {
+      id: '/slate/$day'
+      path: '/slate/$day'
+      fullPath: '/slate/$day'
+      preLoaderRoute: typeof SlateDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ObservatoryRoute: ObservatoryRoute,
+  SlateDayRoute: SlateDayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
