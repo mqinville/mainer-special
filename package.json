@@ -2,7 +2,10 @@
 	"name": "mainer-special",
 	"private": true,
 	"type": "module",
-	"workspaces": ["apps/*", "packages/*"],
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
 	"scripts": {
 		"test": "bun test",
 		"check": "biome check .",
