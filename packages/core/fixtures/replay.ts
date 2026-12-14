@@ -43,7 +43,8 @@ export function replayFetcher(dir: string, misses: string[] = []): Fetcher {
 		}
 		if (entry.error) throw new SourceFetchError(entry.error, url);
 		const body = Bun.gunzipSync(readFileSync(join(dir, entry.file)));
-		if (entry.status >= 400) throw new SourceFetchError(`HTTP Error ${entry.status}: recorded error`, url, entry.status);
+		if (entry.status >= 400)
+			throw new SourceFetchError(`HTTP Error ${entry.status}: recorded error`, url, entry.status);
 		return body;
 	};
 }
@@ -61,7 +62,9 @@ export function replayContext(dir: string, misses: string[] = []): PipelineConte
 
 /** Read a gzip-compressed golden produced by `record.py replay`. */
 export function loadExpected<T = unknown>(dir: string, name: string): T {
-	return JSON.parse(new TextDecoder().decode(Bun.gunzipSync(readFileSync(join(dir, "expected", `${name}.json.gz`))))) as T;
+	return JSON.parse(
+		new TextDecoder().decode(Bun.gunzipSync(readFileSync(join(dir, "expected", `${name}.json.gz`)))),
+	) as T;
 }
 
 /** Read a JSON input copied from data/ at record time (archives, coaching library). */

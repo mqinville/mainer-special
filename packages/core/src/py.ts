@@ -1,3 +1,5 @@
+import { ValueError } from "./errors.ts";
+
 /**
  * Exact reproductions of the Python numeric/formatting semantics the legacy
  * pipeline relies on. JavaScript's Math.round/toFixed differ from Python on
@@ -14,7 +16,7 @@ function exactDigits(x: number, places: number): { int: string; frac: string } {
 
 /** Python `round(x, n)`: round-half-even on the exact binary value. */
 export function pyRound(x: number, n = 0): number {
-	if (!Number.isFinite(x) || Math.abs(x) >= 1e21) return x;
+	if (!Number.isFinite(x) || Math.abs(x) >= 1e21 || Object.is(x, -0)) return x;
 	const { int, frac } = exactDigits(x, n);
 	let digits = BigInt(int + frac.slice(0, n));
 	const rest = frac.slice(n);
@@ -27,12 +29,12 @@ export function pyRound(x: number, n = 0): number {
 	return x < 0 ? -value : value === 0 ? 0 : value;
 }
 
-/** Python `f"{x:.nf}"`. */
+/** Python `f"{x:.nf}"` (keeps the sign of a negative zero, e.g. "-0.00"). */
 export function pyFixed(x: number, n: number): string {
 	const rounded = pyRound(x, n);
-	const negative = x < 0 && rounded !== 0;
+	const negative = rounded < 0 || Object.is(rounded, -0);
 	const text = Math.abs(rounded).toFixed(n);
-	return negative ? `-${text}` : x < 0 && Object.is(rounded, -0) ? `-${text}` : text;
+	return negative ? `-${text}` : text;
 }
 
 /** Python `f"{x:+.nf}"`. */
@@ -148,12 +150,15 @@ export function isNumber(value: unknown): value is number {
 /** Python `float(value)` for CSV text; throws like ValueError on junk. */
 export function pyFloat(value: unknown): number {
 	if (typeof value === "number") return value;
-	if (typeof value !== "string") throw new Error(`could not convert to float: ${JSON.stringify(value)}`);
+	if (typeof value !== "string")
+		throw new TypeError(
+			`float() argument must be a string or a real number, not ${value === null ? "NoneType" : typeof value}`,
+		);
 	const text = value.trim().toLowerCase();
 	if (/^[+-]?(inf|infinity)$/.test(text)) return text.startsWith("-") ? -Infinity : Infinity;
 	if (/^[+-]?nan$/.test(text)) return Number.NaN;
 	if (!/^[+-]?(\d+(_\d+)*\.?(\d+(_\d+)*)?|\.\d+(_\d+)*)([eE][+-]?\d+)?$/.test(text)) {
-		throw new Error(`could not convert string to float: '${value}'`);
+		throw new ValueError(`could not convert string to float: '${value}'`);
 	}
 	return Number(text.replaceAll("_", ""));
 }

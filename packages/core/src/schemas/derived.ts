@@ -438,7 +438,11 @@ export const LineupProfilesSchema = loose({
 	as_of: IsoDateSchema,
 	published_date: IsoDateSchema.optional(),
 	status: z.string().optional(),
-	source: loose({ title: z.string().optional(), publisher: z.string().optional(), url: z.string().optional() }).optional(),
+	source: loose({
+		title: z.string().optional(),
+		publisher: z.string().optional(),
+		url: z.string().optional(),
+	}).optional(),
 	notes: z.string().optional(),
 	teams: z.record(z.string(), LineupTeamSchema),
 });

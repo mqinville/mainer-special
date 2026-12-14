@@ -69,7 +69,10 @@ export const NhlScoreGameSchema = loose({
 	startTimeUTC: z.string().optional(),
 	awayTeam: scoreTeam.optional(),
 	homeTeam: scoreTeam.optional(),
-	venue: z.union([loose({ default: z.string().optional() }), z.string()]).nullable().optional(),
+	venue: z
+		.union([loose({ default: z.string().optional() }), z.string()])
+		.nullable()
+		.optional(),
 });
 export const NhlScoreSchema = loose({ games: z.array(NhlScoreGameSchema) });
 export type NhlScore = z.infer<typeof NhlScoreSchema>;
