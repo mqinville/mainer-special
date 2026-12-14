@@ -19,7 +19,14 @@ const published = (): Envelope => ({
 				last10_form: { away: [{ game_id: "1" }], home: [] },
 				player_opportunities: {
 					LAK: [
-						{ player: "A", source_player_id: "9", market: "sog2", l10_hits: 7, l5_hits: null, deployment: { toi: 12.5 } },
+						{
+							player: "A",
+							source_player_id: "9",
+							market: "sog2",
+							l10_hits: 7,
+							l5_hits: null,
+							deployment: { toi: 12.5 },
+						},
 					],
 				},
 			},
