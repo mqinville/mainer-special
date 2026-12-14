@@ -47,3 +47,36 @@ Python 3.11+ standard library only. Internet access is required for production c
 ## Next milestone
 
 The pipeline now passes structural audits across all 32 teams and produces a standalone tactical-data dashboard. The daily NHL schedule is now joined by **Eastern-date and future game state**, with opponent/own-team 5v5 context and observed skater hit logs. The next step is to verify **line combinations, PP deployment, starting goalies, injuries and sportsbook markets** before attempting any actionable betting recommendations. Historical hit rates must not be interpreted as future betting probabilities. Verify the NHL/MoneyPuck game-by-game metrics independently before relying on them for wagering decisions.
+
+## TypeScript stack (migration in progress, runs alongside the Python pipeline)
+
+A Bun + TanStack Start rebuild lives next to the Python code and writes to Supabase Postgres instead of committing JSON. The Python pipeline, `data/` and the existing workflows are unchanged.
+
+| Path | Purpose |
+|---|---|
+| `apps/web` | TanStack Start + React app: `/slate/$day` (matchup screen / hobby briefing) and `/observatory` |
+| `packages/core` | Pure domain logic ported from `src/` and `scripts/`, Zod schemas, golden fixtures |
+| `packages/db` | Drizzle schema, migrations (RLS on every table, no policies), legacy importer |
+| `packages/ingest` | Real source fetchers and the `ingest:*` CLIs run by `.github/workflows/ts-ingest.yml` |
+| `supabase` | Local Supabase config (ports 55321 API, 55322 Postgres) |
+
+```bash
+bun install                      # Bun >= 1.3; workspaces
+cp .env.example .env             # DATABASE_URL etc.; never commit .env
+bunx supabase start              # needs Docker; local Postgres on 127.0.0.1:55322
+bun run db:migrate               # Drizzle Kit migrations (single owner: packages/db)
+bun run db:import                # load data/*.json history (idempotent)
+
+bun run ingest:snapshot          # pipeline A: collector snapshot, audit, pregame research for today's Eastern slate
+bun run ingest:backtest          # freeze today's first pregame shortlist, settle earlier days
+bun run ingest:slate             # pipeline B: full Eastern slate hobby briefing
+bun run ingest:slate --day 2026-12-13 --replay packages/core/fixtures/2026-12-13   # offline, recorded sources
+
+bun run dev                      # web app under Bun on http://localhost:3000
+bun run build && bun run --filter web start   # production build served by Bun
+
+bun test                         # unit + golden parity tests (offline)
+bunx biome check . && bun run typecheck
+```
+
+Golden fixtures: `python3 packages/core/fixtures/record.py record --day YYYY-MM-DD` records raw source responses for a slate day and derives the expected outputs by replaying the **Python** pipeline offline over exactly those bytes; `bun test` checks the TypeScript pipeline against them. Set `SSL_CERT_FILE=/etc/ssl/cert.pem` if the python.org interpreter on macOS cannot verify certificates.
