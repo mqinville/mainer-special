@@ -36,7 +36,7 @@ Every run also writes:
 ### Ordering and dependencies
 - `ingest:backtest` needs a promoted `pregame` research row for the same day. Run `ingest:snapshot` first, or it fails with `No promoted pregame research stored for <day>; run ingest:snapshot first`.
 - `ingest:slate` is self-contained. It builds its own prior-day snapshot and full-slate research.
-- Run `bun run db:import` once on a fresh database before the first live backtest. Otherwise the backtest report starts with no legacy archive days.
+- Run `bun run db:import` once on a fresh database before the first live backtest. It loads the frozen pre-cutover history from `legacy-data/` (snapshot, audit, matchups, backtest report, pregame archives, coaching library as of cutover; `--data-dir <path>` overrides). Otherwise the backtest report starts with no legacy archive days.
 
 ### Timing
 - **Snapshot and backtest belong in the morning**, before the first puck drop (the schedule is 13:00 UTC = 08:00 EST / 09:00 EDT). Pregame research keeps only games still in `FUT`/`PRE` state. After the games start, `games_upcoming` is `0`, so the backtest has nothing to freeze (`new_archive: null`). Freezing is permanent: the day's first freeze wins and cannot be redone.

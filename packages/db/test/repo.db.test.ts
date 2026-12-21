@@ -12,7 +12,7 @@ import { addDays } from "@mainer/core/time";
 import { eq, inArray, lt } from "drizzle-orm";
 import type { Sql } from "postgres";
 import { createDb, type Database } from "../src/client.ts";
-import { importLegacy } from "../src/import-legacy.ts";
+import { DEFAULT_DATA_DIR, importLegacy } from "../src/import-legacy.ts";
 import {
 	finishRun,
 	getCurrentResearch,
@@ -233,7 +233,7 @@ describe.skipIf(!URL)("Repository against Postgres", () => {
 	test("importing the legacy data directory twice creates nothing the second time", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "mainer-import-"));
 		try {
-			await cp(resolve(import.meta.dir, "../../../data"), dir, { recursive: true });
+			await cp(resolve(import.meta.dir, "../../..", DEFAULT_DATA_DIR), dir, { recursive: true });
 			const counts = async () => {
 				const [row] = await client`SELECT
 					(SELECT count(*) FROM collector_snapshots)::int AS snapshots,
