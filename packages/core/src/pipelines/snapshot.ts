@@ -2,7 +2,6 @@
 import {
 	CSV_LIST,
 	discover,
-	isSourceOrValueError,
 	MONEY_ROOT,
 	parseSkaters,
 	parseTeamGames,
@@ -13,7 +12,7 @@ import {
 	teamWindow,
 } from "../collect.ts";
 import { readCsvBytes } from "../csv.ts";
-import { errorText } from "../errors.ts";
+import { errorText, isSourceOrValueError } from "../errors.ts";
 import { fetchJson, type PipelineContext } from "../fetcher.ts";
 import {
 	COLLECTOR_SCHEMA,

@@ -5,7 +5,7 @@
  *
  *   bun run build && bun run start
  */
-import { join, normalize } from "node:path";
+import { join, normalize, sep } from "node:path";
 
 interface ServerEntry {
 	fetch: (request: Request) => Response | Promise<Response>;
@@ -21,8 +21,14 @@ const port = Number(process.env.PORT ?? 3000);
 /** A built client file for the request path, or null (never escapes dist/client). */
 async function staticFile(pathname: string): Promise<Response | null> {
 	if (pathname === "/" || pathname.endsWith("/")) return null;
-	const path = normalize(join(clientDir, decodeURIComponent(pathname)));
-	if (!path.startsWith(clientDir)) return null;
+	let decoded: string;
+	try {
+		decoded = decodeURIComponent(pathname);
+	} catch {
+		return null;
+	}
+	const path = normalize(join(clientDir, decoded));
+	if (!path.startsWith(clientDir + sep)) return null;
 	const file = Bun.file(path);
 	if (!(await file.exists())) return null;
 	const immutable = pathname.startsWith("/assets/");

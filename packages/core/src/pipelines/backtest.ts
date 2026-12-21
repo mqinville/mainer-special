@@ -5,8 +5,10 @@
  */
 import { backtestReport, freeze } from "../backtest.ts";
 import { readCsvBytes } from "../csv.ts";
-import { errorText } from "../errors.ts";
+import { errorText, isSourceOrValueError } from "../errors.ts";
 import { fetchJson, type PipelineContext } from "../fetcher.ts";
+import { sortBy } from "../py.ts";
+import { boxscoreUrl } from "../rolling-pressure.ts";
 import {
 	type BacktestReport,
 	type CollectorSnapshot,
@@ -39,11 +41,9 @@ export async function runBacktest(ctx: PipelineContext, input: BacktestInput): P
 	const today = feed.slate_date_eastern;
 	const existing = input.archives.find((a) => a.slate_date_eastern === today) ?? null;
 	const { archive, created } = freeze(feed, existing);
-	const archives = [...input.archives];
-	if (created && archive) archives.push(archive);
-	archives.sort((a, b) =>
-		a.slate_date_eastern < b.slate_date_eastern ? -1 : a.slate_date_eastern > b.slate_date_eastern ? 1 : 0,
-	);
+	const archives = sortBy(created && archive ? [...input.archives, archive] : input.archives, (a) => [
+		a.slate_date_eastern,
+	]);
 	const pastIds = new Set(
 		archives.filter((a) => a.slate_date_eastern < today).flatMap((a) => a.candidates.map((x) => String(x.game_id))),
 	);
@@ -51,14 +51,11 @@ export async function runBacktest(ctx: PipelineContext, input: BacktestInput): P
 	const finalGames = new Set(input.priorVerifiedFinalIds.filter((id) => pastIds.has(id)));
 	for (const gid of [...pastIds].filter((id) => !finalGames.has(id)).sort()) {
 		try {
-			const game = await fetchJson(
-				ctx,
-				`https://api-web.nhle.com/v1/gamecenter/${gid}/boxscore`,
-				"nhl_boxscore",
-				NhlBoxscoreSchema,
-			);
+			const game = await fetchJson(ctx, boxscoreUrl(gid), "nhl_boxscore", NhlBoxscoreSchema);
 			if (isFinalState(game.gameState) && String(game.id) === gid) finalGames.add(gid);
-		} catch {}
+		} catch (error) {
+			if (!isSourceOrValueError(error)) throw error;
+		}
 	}
 	let rows: CsvRow[] = [];
 	if (pastIds.size) {

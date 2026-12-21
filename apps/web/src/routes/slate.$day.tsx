@@ -1,8 +1,9 @@
+import { isIsoDay } from "@mainer/core/time";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, stripSearchParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SlateView } from "#/components/slate/slate-view";
-import { ISO_DAY, SLATE_SEARCH_DEFAULTS, type SlateSearch, slateSearchSchema } from "#/lib/search";
+import { SLATE_SEARCH_DEFAULTS, type SlateSearch, slateSearchSchema } from "#/lib/search";
 import { slateQuery } from "#/server/research.functions";
 
 export const Route = createFileRoute("/slate/$day")({
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/slate/$day")({
 	search: { middlewares: [stripSearchParams(SLATE_SEARCH_DEFAULTS)] },
 	params: {
 		parse: ({ day }) => {
-			if (!ISO_DAY.test(day)) throw notFound();
+			if (!isIsoDay(day)) throw notFound();
 			return { day };
 		},
 	},

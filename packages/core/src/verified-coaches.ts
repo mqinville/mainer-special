@@ -5,14 +5,11 @@
  * all-or-nothing unless the caller explicitly allows partial teams.
  */
 
+import { isObject, type Json, pyGet } from "./py.ts";
 import type { CoachingLibrary, CoachingProfiles, CoachProfile } from "./schemas/derived.ts";
 import { assertIsoDay, daysBetween } from "./time.ts";
 
 export const MAX_COACH_REVIEW_AGE_DAYS = 7;
-
-type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 
 const MANDATORY = ["name", "style", "commentary", "implication", "source_title", "url"] as const;
 
@@ -27,9 +24,9 @@ export function coachForTeam(
 	maxAge: number = MAX_COACH_REVIEW_AGE_DAYS,
 ): CoachProfile | null {
 	const teams = (library.teams || {}) as Json;
-	const record = Object.hasOwn(teams, team) ? teams[team] : undefined;
+	const record = pyGet(teams, team);
 	if (!isObject(record)) return null;
-	const reviewed = Object.hasOwn(record, "reviewed_on") ? record.reviewed_on : library.reviewed_on;
+	const reviewed = pyGet(record, "reviewed_on", library.reviewed_on);
 	let age: number;
 	try {
 		age = daysBetween(assertIsoDay(reviewed), assertIsoDay(slateDay));

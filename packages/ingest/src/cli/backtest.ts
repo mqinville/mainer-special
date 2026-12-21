@@ -6,7 +6,6 @@
  */
 import { parseArgs } from "node:util";
 import { runBacktest } from "@mainer/core/pipelines/backtest";
-import { assertIsoDay, slateDay } from "@mainer/core/time";
 import {
 	getCurrentResearch,
 	getSnapshotByAsOf,
@@ -17,9 +16,8 @@ import {
 	saveSettlements,
 	saveVerifiedFinalGames,
 } from "@mainer/db/repo";
-import { liveContext, loadEnv, replayIngestContext } from "../context.ts";
 import { persistCapturedBoxscores } from "../persist.ts";
-import { executeRun, type RunHandle, type RunOutcome } from "../run.ts";
+import { cliSetup, executeRun, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
 async function backtestRun(run: RunHandle, day: string): Promise<RunOutcome> {
 	const { db, runId, ingest, summary } = run;
@@ -57,7 +55,7 @@ async function backtestRun(run: RunHandle, day: string): Promise<RunOutcome> {
 	return { status: "succeeded" };
 }
 
-try {
+await runCli(() => {
 	const { values } = parseArgs({
 		options: {
 			day: { type: "string" },
@@ -65,11 +63,8 @@ try {
 		},
 		strict: true,
 	});
-
-	const env = loadEnv();
-	const ingest = values.replay ? replayIngestContext(values.replay) : liveContext({ githubToken: env.GITHUB_TOKEN });
-	const day = values.day ? assertIsoDay(values.day) : slateDay(ingest.ctx.now());
-	process.exitCode = await executeRun({
+	const { env, ingest, day } = cliSetup(values);
+	return executeRun({
 		kind: "backtest",
 		slateDay: day,
 		args: { day, replay: values.replay ?? null },
@@ -77,7 +72,4 @@ try {
 		ingest,
 		body: (run) => backtestRun(run, day),
 	});
-} catch (error) {
-	console.error(error instanceof Error ? error.message : String(error));
-	process.exitCode = 1;
-}
+});

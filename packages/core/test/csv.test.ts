@@ -26,6 +26,11 @@ describe("CSV DictReader semantics", () => {
 		expect(parseCsv('a\n5"9\n').rows).toEqual([{ a: '5"9' }]);
 	});
 
+	test("unterminated quoted field at EOF is kept, like non-strict csv.reader", () => {
+		expect(parseCsv('a,b\n1,"x\n').rows).toEqual([{ a: "1", b: "x\n" }]);
+		expect(parseCsv('a,b\n1,"x,y').rows).toEqual([{ a: "1", b: "x,y" }]);
+	});
+
 	test("utf-8 BOM is stripped from the first header", () => {
 		const rows = readCsvBytes(bytes("\uFEFFDate,Player\n2026-11-14,Demo\n"));
 		expect(rows).toEqual([{ Date: "2026-11-14", Player: "Demo" }]);

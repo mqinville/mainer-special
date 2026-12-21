@@ -134,6 +134,38 @@ export function sortBy<T>(items: readonly T[], key: (item: T) => readonly Sortab
 		.map((x) => x.item);
 }
 
+/** A JSON object (Python `dict`) read from an untyped document. */
+export type Json = Record<string, unknown>;
+
+/** Python `isinstance(value, dict)` for parsed JSON. */
+export function isObject(value: unknown): value is Json {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Python `str(value)` for the JSON-ish values the parsers stringify (None for null/undefined). */
+export function pyStr(value: unknown): string {
+	if (value === null || value === undefined) return "None";
+	if (typeof value === "boolean") return value ? "True" : "False";
+	return String(value);
+}
+
+/** Python `repr()` of a str. */
+export function pyStrRepr(text: string): string {
+	const quote = text.includes("'") && !text.includes('"') ? '"' : "'";
+	const body = text.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll("\r", "\\r").replaceAll("\t", "\\t");
+	return quote + (quote === "'" ? body.replaceAll("'", "\\'") : body) + quote;
+}
+
+/** Python `repr()` of a list of str. */
+export function pyListRepr(items: readonly string[]): string {
+	return `[${items.map(pyStrRepr).join(", ")}]`;
+}
+
+/** Python `dict.get(key, fallback)`: own keys only. */
+export function pyGet<V, F = undefined>(obj: Readonly<Record<string, V>>, key: string, fallback?: F): V | F {
+	return Object.hasOwn(obj, key) ? obj[key] : (fallback as F);
+}
+
 /** Python truthiness for JSON-ish values. */
 export function truthy(value: unknown): boolean {
 	if (value === null || value === undefined || value === false || value === 0 || value === "") return false;

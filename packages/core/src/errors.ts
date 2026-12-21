@@ -27,3 +27,9 @@ export function typedErrorText(error: unknown, n: number): string {
 	const text = error instanceof Error ? error.message : String(error);
 	return `${name}: ${text}`.slice(0, n);
 }
+
+/** Errors the legacy handlers caught as `ValueError`/`URLError`/`TimeoutError`/`UnicodeDecodeError`
+ * (JSON decode errors are ValueErrors in Python). */
+export function isSourceOrValueError(error: unknown): boolean {
+	return error instanceof ValueError || error instanceof SourceFetchError || error instanceof SyntaxError;
+}

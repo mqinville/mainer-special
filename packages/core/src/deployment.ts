@@ -7,20 +7,20 @@
  * boxscore name when its initial + surname is unambiguous on that team's roster.
  * All TOI and shifts are all-situations; no power-play allocation is inferred.
  */
-import { isSourceOrValueError } from "./collect.ts";
-import { errorText, ValueError } from "./errors.ts";
+import { errorText, isSourceOrValueError, ValueError } from "./errors.ts";
 import { fetchJson, type PipelineContext } from "./fetcher.ts";
 import { pyMean, pyRound } from "./py.ts";
+import { boxscoreUrl, NHL_ROOT } from "./rolling-pressure.ts";
 import {
 	type CollectorSnapshot,
 	type DeploymentAudit,
 	type DeploymentUsage,
-	isFinalState,
+	isFinalGame,
 	type SituationalAudit,
 } from "./schemas/derived.ts";
 import { type NhlBoxscore, NhlBoxscoreSchema } from "./schemas/sources.ts";
 
-export const BOX_ROOT = "https://api-web.nhle.com/v1/gamecenter";
+const BOX_ROOT = `${NHL_ROOT}/gamecenter`;
 const NAMESPACES = ["forwards", "defense"] as const;
 export const MAX_GAMES = 115;
 
@@ -45,6 +45,11 @@ export interface DeploymentResult {
 export interface SlateTeams {
 	away: string;
 	home: string;
+}
+
+/** Sorted unique club codes on a slate. */
+export function slateTeams(games: readonly SlateTeams[]): string[] {
+	return [...new Set(games.flatMap((g) => [g.away, g.home]))].sort();
 }
 
 export function normalize(text: string | null | undefined): string {
@@ -73,7 +78,7 @@ export function toiMinutes(value: unknown): number | null {
 }
 
 export function boxscoreTeamRows(payload: NhlBoxscore, team: string): Record<string, BoxscoreObservation | null> {
-	if (!isFinalState(String(payload.gameState ?? "").toUpperCase())) throw new ValueError("Game not final");
+	if (!isFinalGame(payload)) throw new ValueError("Game not final");
 	const sides = payload.playerByGameStats;
 	if (typeof sides !== "object" || sides === null) throw new ValueError("Missing official playerByGameStats");
 	let selected: "awayTeam" | "homeTeam" | null = null;
@@ -144,7 +149,7 @@ export async function gatherDeployment(
 	slateGames: readonly SlateTeams[],
 	{ pauseMs = 250, maxGames = MAX_GAMES }: { pauseMs?: number; maxGames?: number } = {},
 ): Promise<DeploymentResult> {
-	const teams = [...new Set(slateGames.flatMap((g) => [g.away, g.home]))].sort();
+	const teams = slateTeams(slateGames);
 	const allPlayers = new Map<string, DeploymentSnapshot["players"]>();
 	for (const player of snapshot.players ?? []) {
 		if (!teams.includes(player.latest_team)) continue;
@@ -173,7 +178,7 @@ export async function gatherDeployment(
 	for (const [index, gid] of gameIds.entries()) {
 		if (pauseMs && index) await ctx.sleep(pauseMs);
 		try {
-			cache.set(gid, await fetchJson(ctx, `${BOX_ROOT}/${gid}/boxscore`, "nhl_boxscore", NhlBoxscoreSchema));
+			cache.set(gid, await fetchJson(ctx, boxscoreUrl(gid), "nhl_boxscore", NhlBoxscoreSchema));
 		} catch (error) {
 			if (!isSourceOrValueError(error)) throw error;
 			failed[gid] = errorText(error, 160);

@@ -6,11 +6,13 @@
 import { canonical, TEAMS } from "@mainer/core/collect";
 import { readCsvBytes } from "@mainer/core/csv";
 import { toiMinutes } from "@mainer/core/deployment";
+import { decodeText } from "@mainer/core/fetcher";
 import { officialGames } from "@mainer/core/official-slate";
 import { pyFloat } from "@mainer/core/py";
 import { verifiedGameBoxscore } from "@mainer/core/rolling-pressure";
 import { isFinalState, type LineupProfiles, type OfficialRoster, type SkaterGame } from "@mainer/core/schemas/derived";
 import { type CsvRow, NhlBoxscoreSchema, NhlScoreSchema } from "@mainer/core/schemas/sources";
+import { isIsoDay } from "@mainer/core/time";
 import type { Db } from "@mainer/db/repo";
 import {
 	games,
@@ -53,7 +55,7 @@ function count(value: unknown): number | null {
 	return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= SMALLINT_MAX ? value : null;
 }
 
-/** Legacy `collect.number`: empty/absent → null, non-finite → null. */
+/** Like legacy `collect.number` (empty/absent → null, non-finite → null) but unparseable text is also null, not an error. */
 function metric(value: string | undefined): number | null {
 	if (value === undefined || value === "") return null;
 	try {
@@ -80,7 +82,7 @@ export function skaterLogRows(
 	sourceFetchId: number | null,
 ): SkaterLogRow[] {
 	return skaters
-		.filter((s) => s.team.length <= 3)
+		.filter((s) => s.team.length === 3)
 		.map((s) => ({
 			sourcePlayerId: s.source_player_id,
 			gameDate: s.date,
@@ -110,7 +112,7 @@ export function goalieLogRows(
 		const id = row.ID?.trim();
 		const date = row.Date;
 		const team = row.Team ? canonical(row.Team) : "";
-		if (!id || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !team) continue;
+		if (!id || !isIsoDay(date) || !team) continue;
 		out.push({
 			sourcePlayerId: id,
 			gameDate: date,
@@ -175,7 +177,7 @@ export function boxscoreRows(
 	const verified = verifiedGameBoxscore(box, box.id);
 	const game: TeamBoxscoreRow = {
 		gameId: box.id,
-		gameDate: typeof box.gameDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(box.gameDate) ? box.gameDate : null,
+		gameDate: isIsoDay(box.gameDate) ? box.gameDate : null,
 		gameType: count(box.gameType),
 		state,
 		awayTeam,
@@ -431,8 +433,6 @@ export async function persistSnapshotRecords(
 	return { skaterLogs, goalieLogs, teamGames };
 }
 
-const decoder = new TextDecoder();
-
 /** Every captured `nhl_boxscore` body → team_boxscore_games + player_boxscore_usage. */
 export async function persistCapturedBoxscores(
 	db: Db,
@@ -444,7 +444,7 @@ export async function persistCapturedBoxscores(
 	for (const { url, body } of recorder.bodiesOf("nhl_boxscore")) {
 		let payload: unknown;
 		try {
-			payload = JSON.parse(decoder.decode(body));
+			payload = JSON.parse(decodeText(body, url));
 		} catch {
 			continue;
 		}

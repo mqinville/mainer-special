@@ -2,7 +2,7 @@ import type { BacktestReport, SettlementStatus } from "@mainer/core/schemas/deri
 import { Disclosure, Muted, ResearchSection, Warn } from "#/components/research/primitives";
 import { Badge } from "#/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#/components/ui/table";
-import { isNum, marketLabel } from "#/lib/research";
+import { isNum, marketLabel, percent } from "#/lib/research";
 import { cn } from "#/lib/utils";
 
 const STATUS_STYLES: Record<SettlementStatus, string> = {
@@ -43,8 +43,7 @@ export function ValidationSection({ report, error }: { report: BacktestReport | 
 
 function ValidationBody({ report }: { report: BacktestReport }) {
 	const summary = report.summary;
-	const hitFrequency =
-		summary.resolved > 0 && isNum(summary.observed_hit_rate) ? `${(summary.observed_hit_rate * 100).toFixed(1)}%` : "—";
+	const hitFrequency = summary.resolved > 0 ? percent(summary.observed_hit_rate, 1) : "—";
 	const grid: ReadonlyArray<readonly [string, string]> = [
 		["Frozen days", count(report.archive_days)],
 		["Verified outcomes", count(summary.resolved)],
@@ -73,7 +72,7 @@ function ValidationBody({ report }: { report: BacktestReport }) {
 						<span key={key}>
 							{marketLabel(key)}: {count(market.hits)}/{count(market.resolved)}
 							{market.resolved > 0 && isNum(market.observed_hit_rate)
-								? ` (${(market.observed_hit_rate * 100).toFixed(0)}%)`
+								? ` (${percent(market.observed_hit_rate, 0)})`
 								: " (not yet measured)"}
 						</span>
 					))}

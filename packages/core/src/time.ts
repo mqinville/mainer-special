@@ -32,16 +32,17 @@ export function slateDay(now: Date = new Date()): string {
 	return `${p.year}-${p.month}-${p.day}`;
 }
 
-/** Validates an ISO calendar date (YYYY-MM-DD), throwing like Python's date.fromisoformat. */
-export function assertIsoDay(day: unknown): string {
-	if (typeof day !== "string" || !ISO_DAY.test(day)) {
-		throw new ValueError(`Invalid isoformat string: ${JSON.stringify(day)}`);
-	}
+/** Whether `day` is a real ISO calendar date (YYYY-MM-DD), as Python's date.fromisoformat accepts. */
+export function isIsoDay(day: unknown): day is string {
+	if (typeof day !== "string" || !ISO_DAY.test(day)) return false;
 	const [y, m, d] = day.split("-").map(Number);
 	const probe = new Date(Date.UTC(y, m - 1, d));
-	if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
-		throw new ValueError(`Invalid isoformat string: ${JSON.stringify(day)}`);
-	}
+	return probe.getUTCFullYear() === y && probe.getUTCMonth() === m - 1 && probe.getUTCDate() === d;
+}
+
+/** Validates an ISO calendar date (YYYY-MM-DD), throwing like Python's date.fromisoformat. */
+export function assertIsoDay(day: unknown): string {
+	if (!isIsoDay(day)) throw new ValueError(`Invalid isoformat string: ${JSON.stringify(day)}`);
 	return day;
 }
 
@@ -70,14 +71,47 @@ export function seasonStartYear(day: string): number {
 	return month < 8 ? year - 1 : year;
 }
 
-/** Offset-aware timestamp parser; a trailing Z is accepted, naive values are rejected. */
-export function parseAwareTimestamp(value: unknown, what = "timestamp"): Date {
-	if (typeof value !== "string" || !/(Z|[+-]\d{2}:\d{2})$/.test(value)) {
-		throw new ValueError(`${what} must be timezone aware: ${JSON.stringify(value)}`);
+/** NHL 8-digit season id for a start year, e.g. 2026 -> "20262027". */
+export function seasonId(startYear: number): string {
+	return `${startYear}${startYear + 1}`;
+}
+
+/** A parsed Python `datetime.fromisoformat` value: epoch ms (wall time as UTC when naive). */
+export interface PyDatetime {
+	ms: number;
+	aware: boolean;
+}
+
+const ISO_DATETIME =
+	/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2})(?::?(\d{2})(?::?(\d{2})(?:[.,](\d{1,6}))?)?)?)?(Z|[+-]\d{2}(?::?\d{2}(?::?\d{2}(?:\.\d{1,6})?)?)?)?$/;
+
+/** Python 3.11 `datetime.fromisoformat` for the formats the pipeline meets; throws ValueError like Python. */
+export function pyFromIsoformat(value: unknown): PyDatetime {
+	if (typeof value !== "string") {
+		throw new TypeError(`fromisoformat: argument must be str`);
 	}
-	const t = Date.parse(value);
-	if (Number.isNaN(t)) throw new ValueError(`Invalid ${what}: ${JSON.stringify(value)}`);
-	return new Date(t);
+	const m = ISO_DATETIME.exec(value);
+	const invalid = () => new ValueError(`Invalid isoformat string: '${value}'`);
+	if (!m) throw invalid();
+	const [y, mo, d, h = "0", mi = "0", s = "0", frac = "", zone] = m.slice(1);
+	const wall = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s, Number(frac.padEnd(6, "0").slice(0, 3)));
+	const probe = new Date(wall);
+	if (
+		probe.getUTCFullYear() !== +y ||
+		probe.getUTCMonth() !== +mo - 1 ||
+		probe.getUTCDate() !== +d ||
+		+h > 23 ||
+		+mi > 59 ||
+		+s > 59
+	) {
+		throw invalid();
+	}
+	if (zone === undefined) return { ms: wall, aware: false };
+	if (zone === "Z") return { ms: wall, aware: true };
+	const sign = zone.startsWith("-") ? -1 : 1;
+	const digits = zone.slice(1).replaceAll(":", "");
+	const offset = (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2, 4) || "0")) * 60_000;
+	return { ms: wall - sign * offset, aware: true };
 }
 
 /** Python `datetime.isoformat()` for an aware UTC instant: `2026-12-13T22:39:48+00:00`. */

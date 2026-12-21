@@ -3,35 +3,30 @@
  * bundled official team logo artwork (embedded as data URIs).
  * Historical form is based on team schedules, not player appearance counts.
  */
-import { canonical, isSourceOrValueError, pyStr } from "./collect.ts";
-import { errorText, ValueError } from "./errors.ts";
+import { canonicalAbbrev } from "./collect.ts";
+import { errorText, isSourceOrValueError, ValueError } from "./errors.ts";
 import { fetchJson, type PipelineContext } from "./fetcher.ts";
-import { compareKeys } from "./py.ts";
-import { type FormGame, isFinalState, type TeamAssets } from "./schemas/derived.ts";
+import { compareKeys, pyStr } from "./py.ts";
+import { type FormGame, isFinalGame, type TeamAssets } from "./schemas/derived.ts";
 import { type NhlClubSchedule, NhlClubScheduleSchema } from "./schemas/sources.ts";
+import { seasonId } from "./time.ts";
 
 export const NHL_CLUB = "https://api-web.nhle.com/v1/club-schedule-season";
 export const LOGO_ROOT = "https://assets.nhle.com/logos/nhl/svg";
 
 type ScheduleTeam = NonNullable<NhlClubSchedule["games"][number]["homeTeam"]>;
 
-const abbrevOf = (side: ScheduleTeam) => {
-	const abbrev = side.abbrev ?? "";
-	if (typeof abbrev !== "string") throw new TypeError("'dict' object has no attribute 'strip'");
-	return canonical(abbrev);
-};
-
 export function parseLastTen(payload: Partial<NhlClubSchedule>, team: string, day: string): FormGame[] | null {
 	const games = payload.games;
 	if (!Array.isArray(games)) throw new ValueError(`Missing NHL team schedule games for ${team}`);
 	const completed: FormGame[] = [];
 	for (const g of games) {
-		if (g.gameType !== 2 || !isFinalState(String(g.gameState ?? "").toUpperCase())) continue;
+		if (g.gameType !== 2 || !isFinalGame(g)) continue;
 		const when = g.gameDate;
 		// A slate-day game cannot enter its own pregame L10 even if already completed.
 		if (typeof when !== "string" || when >= day) continue;
-		const home = abbrevOf(g.homeTeam ?? {});
-		const away = abbrevOf(g.awayTeam ?? {});
+		const home = canonicalAbbrev(g.homeTeam);
+		const away = canonicalAbbrev(g.awayTeam);
 		if (team !== home && team !== away) continue;
 		const own = (team === home ? g.homeTeam : g.awayTeam) as ScheduleTeam;
 		const opp = (team === home ? g.awayTeam : g.homeTeam) as ScheduleTeam;
@@ -49,7 +44,7 @@ export function parseLastTen(payload: Partial<NhlClubSchedule>, team: string, da
 		completed.push({
 			game_id: pyStr(g.id),
 			date: when,
-			opponent: abbrevOf(opp),
+			opponent: canonicalAbbrev(opp),
 			result,
 			score: `${a}-${b}`,
 			finish: period,
@@ -73,7 +68,7 @@ export async function collectTeamAssets(
 	};
 	for (const team of [...new Set(codes)].sort()) {
 		try {
-			const url = `${NHL_CLUB}/${team}/${season}${Number.parseInt(season, 10) + 1}`;
+			const url = `${NHL_CLUB}/${team}/${seasonId(Number.parseInt(season, 10))}`;
 			const payload = await fetchJson(ctx, url, "nhl_club_schedule", NhlClubScheduleSchema);
 			const form = parseLastTen(payload, team, day);
 			if (form === null) {

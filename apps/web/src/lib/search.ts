@@ -70,5 +70,3 @@ export const OBSERVATORY_SEARCH_DEFAULTS = {
 	playerWindow: "l10",
 	q: "",
 } as const satisfies Omit<ObservatorySearch, "a" | "b">;
-
-export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;

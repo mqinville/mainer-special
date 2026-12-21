@@ -4,11 +4,9 @@
  * non-degrading rule compares `coverageKeys` sets.
  */
 import { ValueError } from "./errors.ts";
+import { isObject, type Json, pyGet } from "./py.ts";
 
-type Json = Record<string, unknown>;
 type Path = (string | number | null)[];
-const isObject = (value: unknown): value is Json =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 
 function* fields(value: unknown, prefix: Path): Generator<Path> {
 	if (isObject(value)) {
@@ -21,7 +19,7 @@ function* fields(value: unknown, prefix: Path): Generator<Path> {
 }
 
 const teamsOf = (briefing: Json, kind: string): Json => {
-	const section = Object.hasOwn(briefing, kind) ? briefing[kind] : {};
+	const section = pyGet(briefing, kind, {});
 	return (isObject(section) && isObject(section.teams) ? section.teams : {}) as Json;
 };
 
@@ -35,7 +33,7 @@ function* coverage(payload: { briefing: unknown }): Generator<Path> {
 		for (const field of ["away_team", "home_team", "last10_form", "team_logos", "all_situations_pressure"]) {
 			yield* fields(row[field], [...key, field]);
 		}
-		const opportunities = (Object.hasOwn(row, "player_opportunities") ? row.player_opportunities : {}) as Json;
+		const opportunities = pyGet(row, "player_opportunities", {}) as Json;
 		for (const [team, candidates] of Object.entries(opportunities)) {
 			for (const entry of candidates as Json[]) {
 				const player = (entry.source_player_id || entry.player || null) as string | null;

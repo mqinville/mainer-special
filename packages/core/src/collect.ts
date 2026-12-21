@@ -3,8 +3,8 @@
  * skater game-log parsing, player L5/L10 windows, MoneyPuck 5v5 team windows.
  * `build` lives in pipelines/snapshot.ts.
  */
-import { SourceFetchError, ValueError } from "./errors.ts";
-import { compareKeys, pyFloat, pyRound, pySum, sortBy } from "./py.ts";
+import { ValueError } from "./errors.ts";
+import { compareKeys, pyFloat, pyListRepr, pyRound, pyStr, pyStrRepr, pySum, sortBy } from "./py.ts";
 import type {
 	PlayerMarketWindows,
 	PlayerWindows,
@@ -82,35 +82,16 @@ export interface TeamGameRow {
 	raw: CsvRow;
 }
 
-/** Errors the legacy handlers caught as `ValueError`/`URLError`/`TimeoutError`/`UnicodeDecodeError`
- * (JSON decode errors are ValueErrors in Python). */
-export function isSourceOrValueError(error: unknown): boolean {
-	return error instanceof ValueError || error instanceof SourceFetchError || error instanceof SyntaxError;
-}
-
-/** Python `repr()` of a str. */
-export function pyStrRepr(text: string): string {
-	const quote = text.includes("'") && !text.includes('"') ? '"' : "'";
-	const body = text.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll("\r", "\\r").replaceAll("\t", "\\t");
-	return quote + (quote === "'" ? body.replaceAll("'", "\\'") : body) + quote;
-}
-
-/** Python `repr()` of a list of str. */
-export function pyListRepr(items: readonly string[]): string {
-	return `[${items.map(pyStrRepr).join(", ")}]`;
-}
-
-/** Python `str()` of an optional JSON value (None for null/undefined). */
-export function pyStr(value: unknown): string {
-	if (value === null || value === undefined) return "None";
-	if (value === true) return "True";
-	if (value === false) return "False";
-	return String(value);
-}
-
 export function canonical(name: string): string {
 	const code = name.trim().toUpperCase();
 	return ALIASES[code] ?? code;
+}
+
+/** Canonical NHL side abbreviation; a non-text abbrev raises like Python's `.strip()` on a dict. */
+export function canonicalAbbrev(side: { abbrev?: unknown } | null | undefined): string {
+	const abbrev = side?.abbrev ?? "";
+	if (typeof abbrev !== "string") throw new TypeError("'dict' object has no attribute 'strip'");
+	return canonical(abbrev);
 }
 
 /** `f"{season}-{int(season[-2:])+1:02d}"`, e.g. 2026 -> 2026-27. */

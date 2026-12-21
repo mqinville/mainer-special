@@ -6,8 +6,8 @@
  * surname+position; any ambiguous team is left unverified rather than guessed.
  */
 import { typedErrorText, ValueError } from "./errors.ts";
-import { normalizedName, pyStr } from "./names.ts";
-import { truthy } from "./py.ts";
+import { normalizedName } from "./names.ts";
+import { isObject, type Json, pyGet, pyStr, truthy } from "./py.ts";
 import type { LineupAudit, LineupProfiles, LineupTeam, OfficialRoster } from "./schemas/derived.ts";
 import { assertIsoDay, daysBetween } from "./time.ts";
 
@@ -28,10 +28,6 @@ VAN:vancouver-canucks VGK:vegas-golden-knights WPG:winnipeg-jets WSH:washington-
 class IndexError extends Error {
 	override name = "IndexError";
 }
-
-type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 
 // ---------------------------------------------------------------- Python str/regex helpers
 
@@ -332,7 +328,7 @@ export function textFromHtml(raw: string): string {
 type RosterInput = OfficialRoster | Json;
 
 function localizedPart(value: unknown): string {
-	if (isObject(value)) return Object.hasOwn(value, "default") ? pyStr(value.default) : "";
+	if (isObject(value)) return pyStr(pyGet(value, "default", ""));
 	return pyStr(value);
 }
 
@@ -343,7 +339,7 @@ function fullName(player: Json): string {
 }
 
 function listOf(roster: Json, key: string): Json[] {
-	const value = Object.hasOwn(roster, key) ? roster[key] : [];
+	const value = pyGet(roster, key, []);
 	return (Array.isArray(value) ? value : []) as Json[];
 }
 
@@ -372,7 +368,7 @@ export function rosterMap(roster: RosterInput): RosterMap {
 			}
 		}
 		for (const p of source.last_game_skaters as Json[]) {
-			const name = fullNames.has(p.playerId) ? fullNames.get(p.playerId) : Object.hasOwn(p, "name") ? p.name : "";
+			const name = fullNames.has(p.playerId) ? fullNames.get(p.playerId) : pyGet(p, "name", "");
 			if (name) {
 				const parts = pySplit(String(name));
 				if (!parts.length) throw new IndexError("list index out of range");
@@ -590,7 +586,7 @@ export function parseGame(
 	const { content, anchors } = linesSection(html);
 	const output: Record<string, LineupTeam> = {};
 	[game.away, game.home].forEach((code, i) => {
-		const roster = (Object.hasOwn(rosters, code) ? rosters[code] : undefined) as Json | undefined;
+		const roster = pyGet(rosters, code) as Json | undefined;
 		if (!roster || !(Array.isArray(roster.forwards) && roster.forwards.length)) {
 			throw new ValueError(`${code}: no independently verified NHL roster`);
 		}
@@ -625,7 +621,7 @@ export function parseGamePartial(
 	const sourceUrl = gameUrl(game, slateDate);
 	teams.forEach((code, index) => {
 		try {
-			const roster = ((Object.hasOwn(rosters, code) ? rosters[code] : undefined) || {}) as Json;
+			const roster = (pyGet(rosters, code) || {}) as Json;
 			if (!(Array.isArray(roster.forwards) && roster.forwards.length)) {
 				throw new ValueError("no independently verified NHL roster");
 			}
@@ -753,7 +749,7 @@ export async function collectLineups(
 			if (!Object.hasOwn(TEAM_SLUGS, code)) continue;
 			const url = `https://daily.hockey/teams/${TEAM_SLUGS[code]}/lines`;
 			try {
-				const roster = Object.hasOwn(rosters, code) ? rosters[code] : {};
+				const roster = pyGet(rosters, code, {});
 				const [entry, issues] = parseTeamLines(await getter(url), roster, day, url);
 				teams[code] = entry;
 				fallbackTeams.push(code);

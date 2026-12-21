@@ -44,10 +44,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: mainer-ts-ingest
-  cancel-in-progress: false
-
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -66,6 +62,10 @@ jobs:
 
   ingest:
     needs: verify
+    # Serialize ingest runs only; verify runs (PR/push) must never queue against or cancel a pending cron ingest.
+    concurrency:
+      group: mainer-ts-ingest
+      cancel-in-progress: false
     if: >-
       vars.MAINER_TS_INGEST_ENABLED == 'true' &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')

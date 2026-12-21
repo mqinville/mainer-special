@@ -11,6 +11,7 @@ import { STATUS_CODES } from "node:http";
 import { SourceFetchError } from "@mainer/core/errors";
 import type { Fetcher, SourceAnnotation, SourceKind } from "@mainer/core/fetcher";
 import { pyFloat, pyG } from "@mainer/core/py";
+import type { FetchStatus, FetchRecord as SourceFetchRow } from "@mainer/db/repo";
 
 export const USER_AGENT = "MainerSpecial/1.0 (personal NHL research)";
 export const ACCEPT = "application/json,text/csv,*/*";
@@ -21,21 +22,8 @@ export const MAX_RETRIES = 3;
 /** Kinds re-fetched on every call (in-flight requests are still shared): the hobby run refreshes game states. */
 export const UNCACHED_KINDS: Partial<Record<SourceKind, true>> = { nhl_score: true };
 
-export type FetchStatus = "ok" | "http_error" | "network_error" | "invalid";
-
-/** One attempt outcome; maps 1:1 onto a `source_fetches` row. */
-export interface FetchRecord {
-	url: string;
-	sourceKind: SourceKind;
-	retrievedAt: string;
-	httpStatus: number | null;
-	status: FetchStatus;
-	sha256: string | null;
-	bytes: number | null;
-	releaseDate: string | null;
-	latestGameDate: string | null;
-	error: string | null;
-}
+/** One attempt outcome; maps 1:1 onto a `source_fetches` row (ingest only fetches pipeline source kinds). */
+export type FetchRecord = SourceFetchRow & { sourceKind: SourceKind };
 
 export function sha256Hex(body: Uint8Array): string {
 	return new Bun.CryptoHasher("sha256").update(body).digest("hex");

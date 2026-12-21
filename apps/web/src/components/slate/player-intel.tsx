@@ -137,7 +137,7 @@ function CandidateDetails({ player, units }: { player: PlayerOpportunity; units:
 				) : null}
 				{usage && usage.avg_toi_last5_team_games_min !== null ? (
 					<li>
-						Official all-situations TOI: {Number(usage.avg_toi_last5_team_games_min).toFixed(1)} min over{" "}
+						Official all-situations TOI: {usage.avg_toi_last5_team_games_min.toFixed(1)} min over{" "}
 						{usage.recent_5_team_games_appearances} appearances in the last five TEAM games
 						{isNum(usage.toi_recent_change_min)
 							? ` (${signed(usage.toi_recent_change_min, 1)} min vs previous five team games)`

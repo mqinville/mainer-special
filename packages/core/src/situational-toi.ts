@@ -6,12 +6,11 @@
  * Do not infer PP participation from points, shifts or all-situations TOI.
  * Unavailable or stale team CSV => unavailable split, not zero PP minutes.
  */
-import { isSourceOrValueError, pyStr } from "./collect.ts";
 import { readCsvBytes } from "./csv.ts";
-import type { DeploymentResult, SlateTeams, UsageRecord } from "./deployment.ts";
-import { errorText, ValueError } from "./errors.ts";
+import { type DeploymentResult, type SlateTeams, slateTeams, type UsageRecord } from "./deployment.ts";
+import { errorText, isSourceOrValueError, ValueError } from "./errors.ts";
 import type { PipelineContext } from "./fetcher.ts";
-import { pyFloat, pyMean, pyRound } from "./py.ts";
+import { pyFloat, pyMean, pyRound, pyStr } from "./py.ts";
 import type { CollectorSnapshot, SituationalAudit } from "./schemas/derived.ts";
 import type { CsvRow } from "./schemas/sources.ts";
 
@@ -126,7 +125,7 @@ export async function gatherSituational(
 	deployment: Pick<DeploymentResult, "players">,
 ): Promise<SituationalAudit> {
 	const season = snapshot.season.slice(0, 4);
-	const codes = [...new Set(slateGames.flatMap((g) => [g.away, g.home]))].sort();
+	const codes = slateTeams(slateGames);
 	const audit: SituationalAudit = { teams_ok: [], teams_missing: {}, players_with_split: 0 };
 	const mapping = deployment.players ?? {};
 	for (const team of codes) {

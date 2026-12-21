@@ -4,10 +4,11 @@
  * pressure. Supplemental sources are recorded as unavailable, never fatal.
  */
 import { canonical } from "../collect.ts";
-import { type DeploymentResult, gatherDeployment } from "../deployment.ts";
+import { type DeploymentResult, gatherDeployment, slateTeams } from "../deployment.ts";
 import { errorText } from "../errors.ts";
 import { fetchText, type PipelineContext } from "../fetcher.ts";
-import { buildMatchupFeed, NHL_SCORE, parseGames, type UsageData } from "../matchups.ts";
+import { buildMatchupFeed, parseGames, type UsageData } from "../matchups.ts";
+import { SCORE_URL } from "../official-slate.ts";
 import { buildRollingPressure } from "../rolling-pressure.ts";
 import type { CollectorSnapshot, MatchupFeed } from "../schemas/derived.ts";
 import { gatherSituational } from "../situational-toi.ts";
@@ -25,9 +26,9 @@ export async function buildMatchupResearch(
 	}: { snapshot: CollectorSnapshot; day: string; fullSlate: boolean; scoreboard?: unknown },
 ): Promise<MatchupFeed> {
 	const now = ctx.now();
-	const payload = scoreboard ?? JSON.parse(await fetchText(ctx, `${NHL_SCORE}/${day}`, "nhl_score"));
+	const payload = scoreboard ?? JSON.parse(await fetchText(ctx, `${SCORE_URL}/${day}`, "nhl_score"));
 	const games = parseGames(payload, day, now, { fullSlate });
-	const codes = [...new Set(games.flatMap((g) => [g.away, g.home]))].sort();
+	const codes = slateTeams(games);
 	// Season always comes from the validated statistics, not calendar-year guessing.
 	const season = snapshot.season.slice(0, 4);
 	const assets = await collectTeamAssets(ctx, codes, season, day);

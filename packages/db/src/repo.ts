@@ -4,9 +4,8 @@
  * schema_version or shape drifted is refused instead of silently served.
  *
  * Functions accept the client or a transaction (`Db`). `insertPregameArchive`
- * must run in its own top-level transaction: the candidates trigger compares
- * the archive row's xmin with the top-level transaction id, so a savepoint
- * (nested transaction) would be rejected.
+ * writes the archive day and its candidates in one transaction: the candidates
+ * trigger only accepts rows inserted alongside their archive (migration 0002).
  */
 import { ValueError } from "@mainer/core/errors";
 import { coverageKeys } from "@mainer/core/hobby-coverage";

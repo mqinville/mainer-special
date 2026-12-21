@@ -26,6 +26,9 @@ const FINAL: Record<string, true> = { OFF: true, FINAL: true };
 export const isUpcomingState = (state: unknown): boolean => typeof state === "string" && UPCOMING[state] === true;
 /** Official completed states; the only states settlement may use. */
 export const isFinalState = (state: unknown): boolean => typeof state === "string" && FINAL[state] === true;
+/** `isFinalState(str(game.get("gameState", "")).upper())` for a raw NHL schedule game or boxscore. */
+export const isFinalGame = (game: { gameState?: unknown }): boolean =>
+	isFinalState(String(game.gameState ?? "").toUpperCase());
 
 export const EvidenceTierSchema = z.enum(["aligned", "history", "context", "mixed"]);
 export type EvidenceTier = z.infer<typeof EvidenceTierSchema>;

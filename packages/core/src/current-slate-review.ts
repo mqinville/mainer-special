@@ -5,12 +5,9 @@
  */
 import { ValueError } from "./errors.ts";
 import { mapPool } from "./fetcher.ts";
+import { isObject, type Json, pyGet } from "./py.ts";
 import { MATCHUPS_SCHEMA, type MatchupFeed, type MatchupGame, type TeamAssets } from "./schemas/derived.ts";
-import { assertIsoDay, utcIso } from "./time.ts";
-
-type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
+import { assertIsoDay, seasonStartYear, utcIso } from "./time.ts";
 
 /** One club's official form/logo collection (team_assets.collect for a single code). */
 export type CollectOne = (codes: string[], season: string, day: string) => Promise<TeamAssets> | TeamAssets;
@@ -31,8 +28,7 @@ export async function fetchAssets(
 	{ collectOne }: { collectOne: CollectOne },
 ): Promise<TeamAssets> {
 	const day = assertIsoDay(report.date_eastern);
-	// A calendar-year rollover occurs during the NHL season.
-	const year = Number(day.slice(5, 7)) >= 8 ? Number(day.slice(0, 4)) : Number(day.slice(0, 4)) - 1;
+	const year = seasonStartYear(day);
 	const teams = Object.keys(report.teams).sort();
 	const output = emptyAssets();
 	const loaded = await mapPool(teams, 6, async (code) => {
@@ -130,12 +126,12 @@ export function buildCurrentSlateReview(
 			player_opportunities: { [away]: [], [home]: [] },
 			tactical_signals: { away_attacking_home: [], home_attacking_away: [] },
 			last10_form: {
-				away: Object.hasOwn(source.teams, away) ? source.teams[away] : [],
-				home: Object.hasOwn(source.teams, home) ? source.teams[home] : [],
+				away: pyGet(source.teams, away, []),
+				home: pyGet(source.teams, home, []),
 			},
 			team_logos: {
-				away: Object.hasOwn(source.logo_assets, away) ? source.logo_assets[away] : null,
-				home: Object.hasOwn(source.logo_assets, home) ? source.logo_assets[home] : null,
+				away: pyGet(source.logo_assets, away, null),
+				home: pyGet(source.logo_assets, home, null),
 			},
 			matchup_assessment: {
 				status: "insufficient_data",
@@ -166,7 +162,7 @@ export function buildCurrentSlateReview(
 		review_only: true,
 		publication_ready: false,
 		source_status: "incomplete_current_slate_coverage",
-		source_url: Object.hasOwn(report, "official_scoreboard") ? (report.official_scoreboard as string | null) : null,
+		source_url: pyGet(report, "official_scoreboard", null) as string | null,
 		team_asset_audit: source.audit,
 	};
 }

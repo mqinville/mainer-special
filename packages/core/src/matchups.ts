@@ -4,11 +4,12 @@
  * hit probabilities, verified goalies or line deployments.
  * `main` orchestration lives in pipelines/matchups.ts.
  */
-import { canonical, pyStr } from "./collect.ts";
+import { canonicalAbbrev } from "./collect.ts";
 import type { UsageRecord } from "./deployment.ts";
 import { ValueError } from "./errors.ts";
 import { classifyMomentum } from "./momentum.ts";
-import { isNumber, pyFixed, pyG, pyRound, sortBy, truthy } from "./py.ts";
+import { SCORE_URL } from "./official-slate.ts";
+import { isNumber, pyFixed, pyG, pyRound, pyStr, sortBy, truthy } from "./py.ts";
 import {
 	type Assessment,
 	type CollectorSnapshot,
@@ -24,11 +25,10 @@ import {
 	type TeamAssets,
 	type TeamWindow,
 } from "./schemas/derived.ts";
-import { type NhlScoreGame, NhlScoreSchema } from "./schemas/sources.ts";
-import { shortlist } from "./shortlist.ts";
+import { NhlScoreSchema } from "./schemas/sources.ts";
+import { shortlist, TIER_PRIORITY } from "./shortlist.ts";
 import { assertIsoDay, daysBetween, easternIso, priorDay, slateDay, utcIso } from "./time.ts";
 
-export const NHL_SCORE = "https://api-web.nhle.com/v1/score";
 export const METRIC_FIT: Readonly<Record<Market, readonly [string, string]>> = {
 	sog2: ["ca60", "cf60"],
 	blocks2: ["cf60", "ca60"],
@@ -42,12 +42,6 @@ type Peers = Readonly<Record<string, readonly number[]>>;
 type Form = ReadonlyArray<{ result?: string }>;
 
 const metric = (window: Metrics | null | undefined, key: string): unknown => window?.[key];
-
-function abbrevText(side: NhlScoreGame["awayTeam"]): string {
-	const abbrev = side?.abbrev ?? "";
-	if (typeof abbrev !== "string") throw new TypeError("'dict' object has no attribute 'strip'");
-	return canonical(abbrev);
-}
 
 /** Default to pregame evidence collection; opt in to full-day research. */
 export function parseGames(
@@ -68,8 +62,8 @@ export function parseGames(
 	for (const game of parsed.data.games) {
 		if (Number.parseInt(String(game.gameType ?? 2), 10) !== 2) continue;
 		const gameId = game.id;
-		const away = abbrevText(game.awayTeam);
-		const home = abbrevText(game.homeTeam);
+		const away = canonicalAbbrev(game.awayTeam);
+		const home = canonicalAbbrev(game.homeTeam);
 		const status = String(game.gameState ?? "").toUpperCase();
 		const start = game.startTimeUTC;
 		if (!(gameId && away && home && start)) {
@@ -339,7 +333,6 @@ export interface ScreenPlayer {
 	recent_games?: ReadonlyArray<{ shots?: unknown }> | null;
 }
 
-const TIER_RANK: Record<string, number> = { aligned: 0, history: 1, context: 2, mixed: 3 };
 const l5Rank = (x: PlayerOpportunity) => -(x.l5_hits !== null ? x.l5_hits : -1);
 
 /**
@@ -408,7 +401,7 @@ export function choosePlayers(
 	const selected: PlayerOpportunity[] = [];
 	for (const records of grouped.values()) {
 		const sorted = sortBy(records, (x) => [
-			TIER_RANK[x.screening.tier],
+			TIER_PRIORITY[x.screening.tier],
 			-x.l10_hits,
 			l5Rank(x),
 			x.player,
@@ -416,7 +409,7 @@ export function choosePlayers(
 		]);
 		selected.push(...sorted.slice(0, limitPerMarket));
 	}
-	return sortBy(selected, (x) => [TIER_RANK[x.screening.tier], -x.l10_hits, l5Rank(x), x.player, x.market]);
+	return sortBy(selected, (x) => [TIER_PRIORITY[x.screening.tier], -x.l10_hits, l5Rank(x), x.player, x.market]);
 }
 
 /** The deployment payload `buildMatchupFeed` reads (`gatherDeployment` output or the unavailable stub). */
@@ -540,7 +533,7 @@ export function buildMatchupFeed(
 		slate_date_eastern: day,
 		generated_at_utc: utcIso(now),
 		data_snapshot_as_of: snapshot.as_of,
-		schedule_source: `${NHL_SCORE}/${day}`,
+		schedule_source: `${SCORE_URL}/${day}`,
 		screening_definition: "at least 6/10 observed hits; not a prediction, recommendation, or bet",
 		team_asset_audit: assets.audit,
 		deployment_audit: usageData?.audit ?? { status: "unavailable" },

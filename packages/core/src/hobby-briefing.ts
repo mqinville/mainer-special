@@ -6,9 +6,8 @@
  */
 import { buildCurrentSlateReview } from "./current-slate-review.ts";
 import { ValueError } from "./errors.ts";
-import { pyStr } from "./names.ts";
-import { officialGames, pyFromIsoformat, SCORE_URL } from "./official-slate.ts";
-import { truthy } from "./py.ts";
+import { officialGames, SCORE_URL } from "./official-slate.ts";
+import { isObject, type Json, pyGet, pyStr, truthy } from "./py.ts";
 import {
 	type CoachingLibrary,
 	type HobbyBriefing,
@@ -20,16 +19,10 @@ import {
 	type TeamAssets,
 } from "./schemas/derived.ts";
 import { shortlist } from "./shortlist.ts";
-import { priorDay, utcIso } from "./time.ts";
+import { priorDay, pyFromIsoformat, utcIso } from "./time.ts";
 import { enrichCoaching } from "./verified-coaches.ts";
 
 export const HOBBY_SCHEMA = SCHEMA;
-
-type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
-const get = (obj: Json, key: string, fallback: unknown = undefined): unknown =>
-	Object.hasOwn(obj, key) ? obj[key] : fallback;
 
 const RESEARCH_FIELDS = [
 	"away_team",
@@ -107,7 +100,7 @@ export function buildHobbyBriefing(
 				slate_shortlist: [],
 				review_only: true,
 				publication_ready: false,
-				team_asset_audit: assets && Object.keys(assets).length ? get(assets as unknown as Json, "audit", {}) : {},
+				team_asset_audit: assets && Object.keys(assets).length ? pyGet(assets as unknown as Json, "audit", {}) : {},
 			};
 	const rows = slate.games as Json[];
 	let usedResearch = 0;
@@ -118,20 +111,20 @@ export function buildHobbyBriefing(
 		research.data_snapshot_as_of === (strictHistory ? priorDay(day) : day)
 	) {
 		const old = new Map<string, Json>();
-		for (const x of (get(research, "games", []) as Json[]) ?? []) {
-			old.set(pyStr(get((get(x, "game", {}) as Json) ?? {}, "id", null)), x);
+		for (const x of (pyGet(research, "games", []) as Json[]) ?? []) {
+			old.set(pyStr(pyGet((pyGet(x, "game", {}) as Json) ?? {}, "id", null)), x);
 		}
 		for (const row of rows) {
 			const info = row.game as Json;
 			const original = old.get(pyStr(info.id));
 			if (!original) continue;
-			const ref = get(original, "game", {}) as Json;
-			const left = parseStart(get(ref, "start_utc", null));
+			const ref = pyGet(original, "game", {}) as Json;
+			const left = parseStart(pyGet(ref, "start_utc", null));
 			const right = parseStart(info.start_utc);
 			const sameStart = !!left && !!right && left.aware && right.aware && left.ms === right.ms;
 			if (
-				pyStr(get(ref, "id", null)) !== pyStr(info.id) ||
-				(["away", "home"] as const).some((key) => get(ref, key, null) !== get(info, key, null)) ||
+				pyStr(pyGet(ref, "id", null)) !== pyStr(info.id) ||
+				(["away", "home"] as const).some((key) => pyGet(ref, key, null) !== pyGet(info, key, null)) ||
 				!sameStart
 			) {
 				continue;
@@ -139,20 +132,20 @@ export function buildHobbyBriefing(
 			for (const field of RESEARCH_FIELDS) if (Object.hasOwn(original, field)) row[field] = original[field];
 			const rowForm = row.last10_form as Json;
 			const rowLogos = row.team_logos as Json;
-			if (truthy((get(original, "last10_form", {}) as Json).away) && !truthy(rowForm.away)) {
+			if (truthy((pyGet(original, "last10_form", {}) as Json).away) && !truthy(rowForm.away)) {
 				row.last10_form = original.last10_form;
 			}
-			if (truthy((get(original, "team_logos", {}) as Json).away) && !truthy(rowLogos.away)) {
+			if (truthy((pyGet(original, "team_logos", {}) as Json).away) && !truthy(rowLogos.away)) {
 				row.team_logos = original.team_logos;
 			}
 			// "ready" concerns verified 5v5/players, NOT global readiness.
-			row.data_status = get(original, "data_status", "incomplete");
+			row.data_status = pyGet(original, "data_status", "incomplete");
 			usedResearch += 1;
 		}
 		if (usedResearch && strictHistory) {
 			slate.historical_games_through = priorDay(day);
-			slate.source_snapshot_collected_at_utc = get(research, "source_snapshot_collected_at_utc", null);
-			slate.research_generated_at_utc = get(research, "generated_at_utc", null);
+			slate.source_snapshot_collected_at_utc = pyGet(research, "source_snapshot_collected_at_utc", null);
+			slate.research_generated_at_utc = pyGet(research, "generated_at_utc", null);
 			slate.slate_shortlist = shortlist(
 				rows.map((row) => {
 					const info = row.game as Json;
@@ -164,19 +157,19 @@ export function buildHobbyBriefing(
 			);
 		}
 		if (usedResearch && !strictHistory) {
-			slate.slate_shortlist = ((get(research, "slate_shortlist", []) as Json[]) ?? []).filter((x) => {
+			slate.slate_shortlist = ((pyGet(research, "slate_shortlist", []) as Json[]) ?? []).filter((x) => {
 				if (!isObject(x) || typeof x.game_index !== "number" || !Number.isInteger(x.game_index)) return false;
 				const index = x.game_index;
 				return (
 					index >= 0 &&
 					index < rows.length &&
 					rows[index].data_status === "ready" &&
-					pyStr((rows[index].game as Json).id) === pyStr(get(x, "game_id", null))
+					pyStr((rows[index].game as Json).id) === pyStr(pyGet(x, "game_id", null))
 				);
 			});
 			for (const key of ["lineup_profiles", "coaching_profiles", "backtest_results"]) {
-				const item = get(research, key, null);
-				if (truthy(item) && isObject(item) && get(item, "as_of", null) === day) slate[key] = item;
+				const item = pyGet(research, key, null);
+				if (truthy(item) && isObject(item) && pyGet(item, "as_of", null) === day) slate[key] = item;
 			}
 		}
 	}
@@ -187,9 +180,9 @@ export function buildHobbyBriefing(
 		const filtered: Json = {};
 		for (const [team, entry] of Object.entries(lineups.teams)) {
 			if (!matching.has(team) || !isObject(entry)) continue;
-			const evidence = get(entry, "lineup_evidence", {});
-			const observed = isObject(evidence) ? get(evidence, "observed_date", "") : undefined;
-			const url = isObject(evidence) ? get(evidence, "source_url", "") : undefined;
+			const evidence = pyGet(entry, "lineup_evidence", {});
+			const observed = isObject(evidence) ? pyGet(evidence, "observed_date", "") : undefined;
+			const url = isObject(evidence) ? pyGet(evidence, "source_url", "") : undefined;
 			if (
 				typeof observed === "string" &&
 				"0000-00-00" < observed &&
@@ -209,8 +202,8 @@ export function buildHobbyBriefing(
 	slate.source_status = "partial_hobby_research";
 	slate.schedule_source = `${SCORE_URL}/${day}`;
 	const finalRows = slate.games as Json[];
-	const lineupTeams = isObject(slate.lineup_profiles) ? get(slate.lineup_profiles, "teams", {}) : {};
-	const coachingTeams = isObject(slate.coaching_profiles) ? get(slate.coaching_profiles, "teams", {}) : {};
+	const lineupTeams = isObject(slate.lineup_profiles) ? pyGet(slate.lineup_profiles, "teams", {}) : {};
+	const coachingTeams = isObject(slate.coaching_profiles) ? pyGet(slate.coaching_profiles, "teams", {}) : {};
 	return {
 		schema_version: HOBBY_SCHEMA,
 		slate_date_eastern: day,
@@ -218,7 +211,7 @@ export function buildHobbyBriefing(
 		quality: {
 			schedule: "official_nhl",
 			team_form_covered: finalRows
-				.flatMap((g) => ["away", "home"].map((side) => truthy(get(g.last10_form as Json, side, null))))
+				.flatMap((g) => ["away", "home"].map((side) => truthy(pyGet(g.last10_form as Json, side, null))))
 				.filter(Boolean).length,
 			research_matchups_used: usedResearch,
 			research_matchups_total: games.length,

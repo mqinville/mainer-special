@@ -60,7 +60,7 @@ function parseRecords(text: string): string[][] {
 			field += c;
 		}
 	}
-	if (quoted) throw new ValueError("unexpected end of data");
+	// Non-strict csv.reader keeps an unterminated quoted field at EOF instead of raising.
 	if (started || field !== "") endRecord();
 	return records;
 }

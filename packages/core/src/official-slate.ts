@@ -5,48 +5,11 @@
  */
 import { canonical } from "./collect.ts";
 import { ValueError } from "./errors.ts";
+import { isObject, type Json, sortBy } from "./py.ts";
 import { isUpcomingState } from "./schemas/derived.ts";
-import { assertIsoDay, easternIso, utcIso } from "./time.ts";
+import { assertIsoDay, pyFromIsoformat, slateDay, utcIso } from "./time.ts";
 
 export const SCORE_URL = "https://api-web.nhle.com/v1/score";
-
-/** A parsed Python `datetime.fromisoformat` value: epoch ms (wall time as UTC when naive). */
-export interface PyDatetime {
-	ms: number;
-	aware: boolean;
-}
-
-const ISO_DATETIME =
-	/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2})(?::?(\d{2})(?::?(\d{2})(?:[.,](\d{1,6}))?)?)?)?(Z|[+-]\d{2}(?::?\d{2}(?::?\d{2}(?:\.\d{1,6})?)?)?)?$/;
-
-/** Python 3.11 `datetime.fromisoformat` for the formats the pipeline meets; throws ValueError like Python. */
-export function pyFromIsoformat(value: unknown): PyDatetime {
-	if (typeof value !== "string") {
-		throw new TypeError(`fromisoformat: argument must be str`);
-	}
-	const m = ISO_DATETIME.exec(value);
-	const invalid = () => new ValueError(`Invalid isoformat string: '${value}'`);
-	if (!m) throw invalid();
-	const [y, mo, d, h = "0", mi = "0", s = "0", frac = "", zone] = m.slice(1);
-	const wall = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s, Number(frac.padEnd(6, "0").slice(0, 3)));
-	const probe = new Date(wall);
-	if (
-		probe.getUTCFullYear() !== +y ||
-		probe.getUTCMonth() !== +mo - 1 ||
-		probe.getUTCDate() !== +d ||
-		+h > 23 ||
-		+mi > 59 ||
-		+s > 59
-	) {
-		throw invalid();
-	}
-	if (zone === undefined) return { ms: wall, aware: false };
-	if (zone === "Z") return { ms: wall, aware: true };
-	const sign = zone.startsWith("-") ? -1 : 1;
-	const digits = zone.slice(1).replaceAll(":", "");
-	const offset = (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2, 4) || "0")) * 60_000;
-	return { ms: wall - sign * offset, aware: true };
-}
 
 /** Python `utc()` helper: aware start time normalized to UTC. */
 function utc(value: unknown): Date {
@@ -62,10 +25,6 @@ export interface OfficialGame {
 	start_utc: string;
 	game_state: string;
 }
-
-type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 
 function abbrevOf(side: unknown): string {
 	const abbrev = isObject(side) ? side.abbrev : undefined;
@@ -86,7 +45,7 @@ export function officialGames(payload: unknown, day: string): OfficialGame[] {
 		if (!isObject(raw)) throw new ValueError("Malformed NHL scoreboard game");
 		if (raw.gameType !== 2) continue; // NHL regular season
 		const start = utc(raw.startTimeUTC);
-		if (easternIso(start).slice(0, 10) !== day) continue;
+		if (slateDay(start) !== day) continue;
 		const gid = raw.id ? String(raw.id) : "";
 		const away = canonical(abbrevOf(raw.awayTeam));
 		const home = canonical(abbrevOf(raw.homeTeam));
@@ -102,7 +61,7 @@ export function officialGames(payload: unknown, day: string): OfficialGame[] {
 		clubs.add(home);
 		rows.push({ id: gid, away, home, start_utc: utcIso(start), game_state: state });
 	}
-	return rows.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+	return sortBy(rows, (r) => [r.id]);
 }
 
 export interface ReconcileResult {

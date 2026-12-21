@@ -3,10 +3,33 @@
  * to `source_fetches` (also on failure), a one-line JSON summary on stdout and
  * the failure reason on stderr. Returns the process exit code.
  */
-import { typedErrorText } from "@mainer/core/errors";
+import { errorText, typedErrorText } from "@mainer/core/errors";
+import { assertIsoDay, slateDay } from "@mainer/core/time";
 import { createDb } from "@mainer/db/client";
 import { type Db, finishRun, nondegradingRefusal, type RunKind, recordFetches, startRun } from "@mainer/db/repo";
-import type { IngestContext } from "./context.ts";
+import { type IngestContext, type IngestEnv, liveContext, loadEnv, replayIngestContext } from "./context.ts";
+
+/** CLI setup shared by every ingest command: validated env, live or `--replay` context, `--day` (default: Eastern today). */
+export function cliSetup(values: { day?: string; replay?: string }): {
+	env: IngestEnv;
+	ingest: IngestContext;
+	day: string;
+} {
+	const env = loadEnv();
+	const ingest = values.replay ? replayIngestContext(values.replay) : liveContext({ githubToken: env.GITHUB_TOKEN });
+	const day = values.day ? assertIsoDay(values.day) : slateDay(ingest.ctx.now());
+	return { env, ingest, day };
+}
+
+/** Runs a CLI entry point: its return value is the exit code; a setup error is printed and exits 1. */
+export async function runCli(main: () => Promise<number>): Promise<void> {
+	try {
+		process.exitCode = await main();
+	} catch (error) {
+		console.error(errorText(error, Number.POSITIVE_INFINITY));
+		process.exitCode = 1;
+	}
+}
 
 export type FinalStatus = "succeeded" | "partial" | "failed";
 

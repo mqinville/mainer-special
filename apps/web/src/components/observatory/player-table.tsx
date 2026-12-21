@@ -13,6 +13,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#/components/ui/table";
 import type { ObservatoryPlayer } from "#/lib/documents";
+import { fixed, percent } from "#/lib/research";
 import { cn } from "#/lib/utils";
 
 export const PLAYER_ROW_LIMIT = 120;
@@ -84,7 +85,7 @@ const columns = helper.columns([
 		sortDescFirst: true,
 		cell: (info) => {
 			const rate = info.getValue();
-			return rate === undefined ? dash : `${(rate * 100).toFixed(0)}%`;
+			return rate === undefined ? dash : percent(rate, 0);
 		},
 	}),
 	helper.accessor("mean", {
@@ -94,7 +95,7 @@ const columns = helper.columns([
 		sortDescFirst: true,
 		cell: (info) => {
 			const mean = info.getValue();
-			return mean === undefined ? dash : Number(mean).toFixed(2);
+			return mean === undefined ? dash : fixed(mean, 2);
 		},
 	}),
 ]);

@@ -3,16 +3,14 @@
  * src/fetch_official_rosters.py). Current roster membership corroborates team
  * assignment; it does not prove a player will dress or hold a unit.
  */
+import { slateTeams } from "./deployment.ts";
 import { typedErrorText, ValueError } from "./errors.ts";
 import { fetchJson, type PipelineContext } from "./fetcher.ts";
-import { pyStr } from "./names.ts";
-import { NHL_ROOT, scheduleLast10, verifiedGameBoxscore } from "./rolling-pressure.ts";
+import { isObject, type Json, pyGet, pyStr } from "./py.ts";
+import { boxscoreUrl, NHL_ROOT, scheduleLast10, verifiedGameBoxscore } from "./rolling-pressure.ts";
 import type { OfficialRoster } from "./schemas/derived.ts";
 import { NhlBoxscoreSchema, NhlClubScheduleSchema, NhlRosterSchema } from "./schemas/sources.ts";
-
-type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
+import { seasonId, seasonStartYear } from "./time.ts";
 
 export function rosterUrl(team: string): string {
 	return `https://api-web.nhle.com/v1/roster/${team}/current`;
@@ -39,8 +37,7 @@ export async function lastCompletedGameSkaters(
 	team: string,
 	cutoff: string,
 ): Promise<LastGameSkaters> {
-	const year = Number(cutoff.slice(0, 4)) - (Number(cutoff.slice(5, 7)) < 8 ? 1 : 0);
-	const season = `${year}${year + 1}`;
+	const season = seasonId(seasonStartYear(cutoff));
 	const schedule = await fetchJson(
 		ctx,
 		`${NHL_ROOT}/club-schedule-season/${team}/${season}`,
@@ -50,7 +47,7 @@ export async function lastCompletedGameSkaters(
 	const last = scheduleLast10(schedule, team, cutoff);
 	if (!last.length) throw new ValueError(`${team}: no completed official game before ${cutoff}`);
 	const selected = last[last.length - 1];
-	const source = `${NHL_ROOT}/gamecenter/${selected.id}/boxscore`;
+	const source = boxscoreUrl(selected.id);
 	const game = await fetchJson(ctx, source, "nhl_boxscore", NhlBoxscoreSchema);
 	if (!verifiedGameBoxscore(game, selected.id) || game.gameDate !== selected.date) {
 		throw new ValueError(`${team}: last completed boxscore not reconciled`);
@@ -66,10 +63,10 @@ export async function lastCompletedGameSkaters(
 		["F", "forwards"],
 		["D", "defense"],
 	] as const) {
-		const group = Object.hasOwn(players, category) ? (players[category] as Json[]) : [];
+		const group = pyGet(players, category, []) as Json[];
 		for (const p of group) {
-			const raw = Object.hasOwn(p, "name") ? p.name : {};
-			const name = isObject(raw) ? (Object.hasOwn(raw, "default") ? pyStr(raw.default) : "") : pyStr(raw);
+			const raw = pyGet(p, "name", {});
+			const name = isObject(raw) ? pyStr(pyGet(raw, "default", "")) : pyStr(raw);
 			const sweater = p.sweaterNumber;
 			if (!name || sweater === null || sweater === undefined) {
 				throw new ValueError(`${team}: incomplete official last-game player identity`);
@@ -95,7 +92,7 @@ export async function collectOfficialRosters(
 	ctx: PipelineContext,
 	slate: { slate_date_eastern: string; games?: { game: { away: string; home: string } }[] },
 ): Promise<Record<string, OfficialRoster>> {
-	const codes = [...new Set((slate.games ?? []).flatMap((g) => [g.game.away, g.game.home]))].sort();
+	const codes = slateTeams((slate.games ?? []).map((g) => g.game));
 	const result: Record<string, OfficialRoster> = {};
 	for (const code of codes) {
 		try {

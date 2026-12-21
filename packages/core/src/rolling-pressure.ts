@@ -6,15 +6,18 @@
  * shots are reconciled against every skater's SOG; any missing/ambiguous boxscore
  * suppresses that window instead of substituting an older game or a zero.
  */
-import { canonical, pyStr } from "./collect.ts";
+import { canonical, canonicalAbbrev } from "./collect.ts";
 import { errorText, ValueError } from "./errors.ts";
 import { fetchJson, mapPool, type PipelineContext } from "./fetcher.ts";
-import { pyFloat, pyRound } from "./py.ts";
-import { isFinalState, type RollingPressure, type RollingWindow } from "./schemas/derived.ts";
+import { pyFloat, pyRound, pyStr, sortBy } from "./py.ts";
+import { isFinalGame, type RollingPressure, type RollingWindow } from "./schemas/derived.ts";
 import { type NhlBoxscore, NhlBoxscoreSchema, type NhlClubSchedule, NhlClubScheduleSchema } from "./schemas/sources.ts";
-import { assertIsoDay } from "./time.ts";
+import { assertIsoDay, seasonId } from "./time.ts";
 
 export const NHL_ROOT = "https://api-web.nhle.com/v1";
+
+/** Official NHL gamecenter boxscore URL (replayed fixtures match it byte for byte). */
+export const boxscoreUrl = (gameId: number | string): string => `${NHL_ROOT}/gamecenter/${gameId}/boxscore`;
 
 export interface ScheduledGame {
 	id: number;
@@ -44,31 +47,25 @@ function integer(value: unknown): number | null {
 	return result;
 }
 
-const teamOf = (side: { abbrev?: unknown } | null | undefined) => {
-	const abbrev = side?.abbrev ?? "";
-	if (typeof abbrev !== "string") throw new TypeError("'dict' object has no attribute 'strip'");
-	return canonical(abbrev);
-};
-
 export function scheduleLast10(payload: Partial<NhlClubSchedule>, team: string, cutoff: string): ScheduledGame[] {
 	const games = payload.games;
 	if (!Array.isArray(games)) throw new ValueError("Official schedule missing games");
 	const selected = new Map<number, ScheduledGame>();
 	for (const g of games) {
-		if (g.gameType !== 2 || !isFinalState(String(g.gameState ?? "").toUpperCase())) continue;
+		if (g.gameType !== 2 || !isFinalGame(g)) continue;
 		const day = g.gameDate;
 		if (typeof day !== "string" || day >= cutoff) continue;
 		const gameId = g.id;
-		const sides = [teamOf(g.awayTeam), teamOf(g.homeTeam)];
+		const sides = [canonicalAbbrev(g.awayTeam), canonicalAbbrev(g.homeTeam)];
 		if (!sides.includes(team) || !Number.isInteger(gameId)) continue;
 		if (selected.has(gameId as number)) throw new ValueError("Duplicate game in official season schedule");
 		selected.set(gameId as number, { id: gameId as number, date: day });
 	}
-	return [...selected.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id)).slice(-10);
+	return sortBy([...selected.values()], (g) => [g.date, g.id]).slice(-10);
 }
 
 export function verifiedGameBoxscore(payload: NhlBoxscore, gameId: number): VerifiedBox | null {
-	if (payload.id !== gameId || payload.gameType !== 2 || !isFinalState(String(payload.gameState ?? "").toUpperCase())) {
+	if (payload.id !== gameId || payload.gameType !== 2 || !isFinalGame(payload)) {
 		return null;
 	}
 	const raw = payload.playerByGameStats;
@@ -159,11 +156,10 @@ export async function buildRollingPressure(
 	const codeList = [...new Set(codes.map(canonical))].sort();
 	const schedules = new Map<string, ScheduledGame[]>();
 	const issues: Record<string, string> = {};
-	const startYear = Number.parseInt(String(season).slice(0, 4), 10);
-	const seasonId = `${startYear}${startYear + 1}`;
+	const season8 = seasonId(Number.parseInt(String(season).slice(0, 4), 10));
 	for (const code of codeList) {
 		try {
-			const url = `${NHL_ROOT}/club-schedule-season/${code}/${seasonId}`;
+			const url = `${NHL_ROOT}/club-schedule-season/${code}/${season8}`;
 			schedules.set(
 				code,
 				scheduleLast10(await fetchJson(ctx, url, "nhl_club_schedule", NhlClubScheduleSchema), code, cutoffDay),
@@ -178,7 +174,7 @@ export async function buildRollingPressure(
 	);
 	const retrieved = await mapPool(gameIds, 6, async (gameId) => {
 		try {
-			const url = `${NHL_ROOT}/gamecenter/${gameId}/boxscore`;
+			const url = boxscoreUrl(gameId);
 			return verifiedGameBoxscore(await fetchJson(ctx, url, "nhl_boxscore", NhlBoxscoreSchema), gameId);
 		} catch {
 			return null;

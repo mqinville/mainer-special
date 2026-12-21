@@ -11,7 +11,7 @@
 import { sortBy } from "./py.ts";
 import type { Market, ShortlistEntry } from "./schemas/derived.ts";
 
-const TIER_PRIORITY: Record<string, number> = { aligned: 0, history: 1, context: 2, mixed: 3 };
+export const TIER_PRIORITY: Record<string, number> = { aligned: 0, history: 1, context: 2, mixed: 3 };
 const MOMENTUM_PRIORITY: Record<string, number> = { rising: 0, stable: 1, mixed: 2, declining: 3, unavailable: 4 };
 export const MAX_SHORTLIST = 8;
 export const MAX_PER_GAME = 2;

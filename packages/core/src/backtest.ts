@@ -6,9 +6,7 @@
  */
 import { canonical } from "./collect.ts";
 import { ValueError } from "./errors.ts";
-import { pyStr } from "./names.ts";
-import { pyFromIsoformat } from "./official-slate.ts";
-import { pyRound } from "./py.ts";
+import { type Json, pyGet, pyRound, pyStr, sortBy } from "./py.ts";
 import {
 	type Aggregate,
 	BACKTEST_SCHEMA,
@@ -21,7 +19,7 @@ import {
 	type SettledEntry,
 } from "./schemas/derived.ts";
 import type { CsvRow } from "./schemas/sources.ts";
-import { assertIsoDay } from "./time.ts";
+import { assertIsoDay, pyFromIsoformat } from "./time.ts";
 
 export const OUTCOME_FIELDS: Readonly<Record<string, readonly [string | null, number]>> = {
 	sog2: ["Shots", 2],
@@ -30,8 +28,6 @@ export const OUTCOME_FIELDS: Readonly<Record<string, readonly [string | null, nu
 	assists1: ["Assists", 1],
 };
 export const ARCHIVE_VERSION = PREGAME_SCHEMA;
-
-type Json = Record<string, unknown>;
 
 /** The feed fields freeze reads (a full MatchupFeed satisfies it). */
 export interface FreezeFeed {
@@ -118,14 +114,9 @@ export function skaterIndex(rows: readonly CsvRow[], season: string): SkaterInde
 	const indexed: SkaterIndex = new Map();
 	for (const row of rows) {
 		if (row.Season !== season) continue;
-		const day = Object.hasOwn(row, "Date") ? row.Date : "";
+		const day = pyGet(row, "Date", "");
 		if (!day) continue;
-		const key = indexKey(
-			Object.hasOwn(row, "ID") ? pyStr(row.ID) : "",
-			day,
-			canonical(row.Team ?? ""),
-			canonical(row.Opp ?? ""),
-		);
+		const key = indexKey(pyStr(pyGet(row, "ID", "")), day, canonical(row.Team ?? ""), canonical(row.Opp ?? ""));
 		const bucket = indexed.get(key);
 		if (bucket) bucket.push(row);
 		else indexed.set(key, [row]);
@@ -234,13 +225,7 @@ export function backtestReport(
 		}
 	}
 	const results: SettledEntry[] = [];
-	const ordered = [...archives].sort((a, b) =>
-		(a.slate_date_eastern as string) < (b.slate_date_eastern as string)
-			? -1
-			: (a.slate_date_eastern as string) > (b.slate_date_eastern as string)
-				? 1
-				: 0,
-	);
+	const ordered = sortBy(archives, (a) => [a.slate_date_eastern as string]);
 	for (const archive of ordered) {
 		if (archive.schema_version !== ARCHIVE_VERSION) throw new ValueError("Invalid frozen slate archive version");
 		const day = archive.slate_date_eastern as string;

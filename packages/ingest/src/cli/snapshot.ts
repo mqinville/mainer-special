@@ -5,20 +5,20 @@
  */
 import { parseArgs } from "node:util";
 import { AuditAssertionError, auditGate, auditSnapshot } from "@mainer/core/audit";
+import { decodeText } from "@mainer/core/fetcher";
 import { SCORE_URL } from "@mainer/core/official-slate";
 import { buildMatchupResearch } from "@mainer/core/pipelines/matchups";
 import { buildSnapshot, snapshotGate } from "@mainer/core/pipelines/snapshot";
 import type { AuditReport } from "@mainer/core/schemas/derived";
-import { assertIsoDay, seasonStartYear, slateDay } from "@mainer/core/time";
+import { assertIsoDay, seasonStartYear } from "@mainer/core/time";
 import { saveAuditReport, saveCollectorSnapshot, saveMatchupResearch } from "@mainer/db/repo";
-import { liveContext, loadEnv, replayIngestContext } from "../context.ts";
 import {
 	persistCapturedBoxscores,
 	persistCapturedSituational,
 	persistGames,
 	persistSnapshotRecords,
 } from "../persist.ts";
-import { executeRun, promotionOutcome, type RunHandle, type RunOutcome } from "../run.ts";
+import { cliSetup, executeRun, promotionOutcome, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
 async function snapshotRun(run: RunHandle, opts: { season: string; asOf: string; day: string }): Promise<RunOutcome> {
 	const { db, runId, ingest, summary } = run;
@@ -84,7 +84,7 @@ async function snapshotRun(run: RunHandle, opts: { season: string; asOf: string;
 	if (scoreBody) {
 		summary.games = await persistGames(
 			db,
-			JSON.parse(new TextDecoder().decode(scoreBody)),
+			JSON.parse(decodeText(scoreBody, scoreUrl)),
 			opts.day,
 			ctx.now().toISOString(),
 			ids.get(scoreUrl) ?? null,
@@ -95,7 +95,7 @@ async function snapshotRun(run: RunHandle, opts: { season: string; asOf: string;
 	return { status: promotion.promoted ? "succeeded" : "partial" };
 }
 
-try {
+await runCli(() => {
 	const { values } = parseArgs({
 		options: {
 			season: { type: "string" },
@@ -105,15 +105,12 @@ try {
 		},
 		strict: true,
 	});
-
-	const env = loadEnv();
-	const ingest = values.replay ? replayIngestContext(values.replay) : liveContext({ githubToken: env.GITHUB_TOKEN });
-	const day = values.day ? assertIsoDay(values.day) : slateDay(ingest.ctx.now());
+	const { env, ingest, day } = cliSetup(values);
 	const asOf = values["as-of"] ? assertIsoDay(values["as-of"]) : day;
 	const season = values.season ?? String(seasonStartYear(day));
 	if (!/^\d{4}$/.test(season))
 		throw new Error(`Invalid --season ${JSON.stringify(season)}: expected a start year like 2026`);
-	process.exitCode = await executeRun({
+	return executeRun({
 		kind: "snapshot",
 		slateDay: day,
 		args: { season, as_of: asOf, day, replay: values.replay ?? null },
@@ -121,7 +118,4 @@ try {
 		ingest,
 		body: (run) => snapshotRun(run, { season, asOf, day }),
 	});
-} catch (error) {
-	console.error(error instanceof Error ? error.message : String(error));
-	process.exitCode = 1;
-}
+});

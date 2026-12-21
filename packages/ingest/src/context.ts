@@ -4,19 +4,14 @@
  */
 import type { PipelineContext } from "@mainer/core/fetcher";
 import { loadManifest, replayFetcher } from "@mainer/core/fixtures/replay";
+import { DatabaseEnvSchema } from "@mainer/db/client";
 import { z } from "zod";
 import { cachingFetcher, FetchRecorder, httpFetcher, recordingFetcher } from "./http.ts";
 
 /** Empty strings (unset GitHub Actions secrets) count as absent. */
 const optionalSecret = z.preprocess((v) => (v === "" ? undefined : v), z.string().min(1).optional());
 
-export const IngestEnvSchema = z.object({
-	DATABASE_URL: z
-		.string({ error: "DATABASE_URL is required" })
-		.url("DATABASE_URL must be a URL")
-		.startsWith("postgres", "DATABASE_URL must be a postgres:// URL"),
-	GITHUB_TOKEN: optionalSecret,
-});
+export const IngestEnvSchema = DatabaseEnvSchema.extend({ GITHUB_TOKEN: optionalSecret });
 export type IngestEnv = z.infer<typeof IngestEnvSchema>;
 
 /** Validates env without ever echoing values (Zod issues carry paths/messages only). */

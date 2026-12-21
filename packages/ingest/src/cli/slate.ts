@@ -12,9 +12,7 @@ import { SCORE_URL } from "@mainer/core/official-slate";
 import { buildHobbySlate } from "@mainer/core/pipelines/hobby";
 import { snapshotGate } from "@mainer/core/pipelines/snapshot";
 import { type CoachingLibrary, CoachingLibrarySchema } from "@mainer/core/schemas/derived";
-import { assertIsoDay, slateDay } from "@mainer/core/time";
 import { saveCollectorSnapshot, saveHobbyBriefing, saveMatchupResearch, upsertCoachingLibrary } from "@mainer/db/repo";
-import { liveContext, loadEnv, replayIngestContext } from "../context.ts";
 import {
 	persistCapturedBoxscores,
 	persistCapturedSituational,
@@ -22,7 +20,7 @@ import {
 	persistLineups,
 	persistRosters,
 } from "../persist.ts";
-import { executeRun, promotionOutcome, type RunHandle, type RunOutcome } from "../run.ts";
+import { cliSetup, executeRun, promotionOutcome, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
 const DEFAULT_COACHING_LIBRARY = "data/verified_coaching_library.json";
 
@@ -91,7 +89,7 @@ async function slateRun(run: RunHandle, day: string, coachingLibrary: CoachingLi
 	return { status: promotion.promoted ? "succeeded" : "partial" };
 }
 
-try {
+await runCli(() => {
 	const { values } = parseArgs({
 		options: {
 			day: { type: "string" },
@@ -100,13 +98,10 @@ try {
 		},
 		strict: true,
 	});
-
-	const env = loadEnv();
-	const ingest = values.replay ? replayIngestContext(values.replay) : liveContext({ githubToken: env.GITHUB_TOKEN });
-	const day = values.day ? assertIsoDay(values.day) : slateDay(ingest.ctx.now());
+	const { env, ingest, day } = cliSetup(values);
 	const libraryPath = coachingLibraryPath(values["coaching-library"], values.replay);
 	const coachingLibrary = readCoachingLibrary(libraryPath);
-	process.exitCode = await executeRun({
+	return executeRun({
 		kind: "slate",
 		slateDay: day,
 		args: { day, replay: values.replay ?? null, coaching_library: libraryPath },
@@ -114,7 +109,4 @@ try {
 		ingest,
 		body: (run) => slateRun(run, day, coachingLibrary),
 	});
-} catch (error) {
-	console.error(error instanceof Error ? error.message : String(error));
-	process.exitCode = 1;
-}
+});
