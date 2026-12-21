@@ -23,11 +23,11 @@ flowchart LR
 
 There are three CLIs in `packages/ingest/src/cli/`. Each one opens one `ingest_runs` row, fetches through `packages/ingest/src/http.ts`, runs a pure pipeline from `packages/core`, and writes through `packages/db/src/repo.ts` and `packages/ingest/src/persist.ts`.
 
-|Command|Ports (legacy)|Reads|Writes|
-|---|---|---|---|
-|`bun run ingest:snapshot`|`src.collect` → `src.audit` → `src.matchups`|GitHub CSV listings + skater/goalie CSVs, MoneyPuck team and skater CSVs, NHL score/schedule/boxscores|`collector_snapshots`, `audit_reports`, `matchup_research` (mode `pregame`, promoted to `research_current` kind `pregame`), `skater_game_logs`, `goalie_game_logs`, `team_game_5v5`, `games`, `team_boxscore_games`, `player_boxscore_usage`, `player_situational_toi`|
-|`bun run ingest:backtest`|`src.backtest`|today's promoted `pregame` research and its collector snapshot from the DB; NHL boxscores for earlier archived games|`pregame_archive` + `pregame_candidates` (insert-only, first freeze wins), `settlements`, `backtest_reports`, `verified_final_games`, boxscore tables|
-|`bun run ingest:slate`|`scripts.collect_hobby_slate` + `build_hobby_briefing`|same sources as snapshot (history cut at the prior day), NHL rosters, daily.hockey lines, NHL logos, the coaching library file|`coaching_reviews`, `collector_snapshots`, `matchup_research` (mode `full_slate`, not promoted), `games`, `rosters`, `lineup_observations`, boxscore and situational tables, `hobby_briefings` (promoted to `research_current` kind `hobby`)|
+|Command|Reads|Writes|
+|---|---|---|
+|`bun run ingest:snapshot`|GitHub CSV listings + skater/goalie CSVs, MoneyPuck team and skater CSVs, NHL score/schedule/boxscores|`collector_snapshots`, `audit_reports`, `matchup_research` (mode `pregame`, promoted to `research_current` kind `pregame`), `skater_game_logs`, `goalie_game_logs`, `team_game_5v5`, `games`, `team_boxscore_games`, `player_boxscore_usage`, `player_situational_toi`|
+|`bun run ingest:backtest`|today's promoted `pregame` research and its collector snapshot from the DB; NHL boxscores for earlier archived games|`pregame_archive` + `pregame_candidates` (insert-only, first freeze wins), `settlements`, `backtest_reports`, `verified_final_games`, boxscore tables|
+|`bun run ingest:slate`|same sources as snapshot (history cut at the prior day), NHL rosters, daily.hockey lines, NHL logos, the coaching library file|`coaching_reviews`, `collector_snapshots`, `matchup_research` (mode `full_slate`, not promoted), `games`, `rosters`, `lineup_observations`, boxscore and situational tables, `hobby_briefings` (promoted to `research_current` kind `hobby`)|
 
 Every run also writes:
 - `ingest_runs`: kind, slate day, `offline` (replay), args, the summary JSON, final status (`running` → `succeeded` | `partial` | `failed`) and the error text.
@@ -98,7 +98,7 @@ Pregame archive rows are immutable. **Never test against the database you keep.*
 
 ```bash
 # 1. Offline: no network, no database
-bun test                                   # unit + golden parity (TS output == Python output on recorded days)
+bun test                                   # unit + golden parity (TS output == frozen legacy baselines on recorded days)
 bun test packages/core/test/golden
 
 # 2. Scratch database
@@ -126,4 +126,4 @@ The `2026-11-20` fixture records only the NHL score response, so only `ingest:sl
 To reset the main local database instead: `bunx supabase db reset && bun run db:migrate && bun run db:import`.
 
 ## Fixtures
-`packages/core/fixtures/<day>/` holds `manifest.json` (URL → recorded response), `responses/*.gz`, `inputs/` (for example, the coaching library as recorded) and `expected/*.json.gz` (Python pipeline output over the same bytes). Record a new day with `python3 packages/core/fixtures/record.py record --day YYYY-MM-DD [--no-game]` (needs network). Under replay the clock is frozen at `recorded_at_utc` and politeness sleeps are skipped.
+`packages/core/fixtures/<day>/` holds `manifest.json` (URL → recorded response), `responses/*.gz`, `inputs/` (for example, the coaching library as recorded) and `expected/*.json.gz` (the legacy Python pipeline's output over the same bytes). The two recorded days (`2026-12-13`, `2026-11-20`) are **frozen parity baselines**: the recorder replayed the Python pipeline, which was removed at cutover, so no new day can be recorded. Under replay the clock is frozen at `recorded_at_utc` and politeness sleeps are skipped.
