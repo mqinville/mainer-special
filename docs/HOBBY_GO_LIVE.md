@@ -1,3 +1,9 @@
+## December 16 ET — TypeScript stack replaces Sites delivery (not yet cut over)
+
+Sites delivery is dead: it belonged to the previous owner's account, and nothing in this runbook below can be completed any more. Branch `migration/tanstack-start` adds the replacement, which runs alongside the Python workflows: Bun ingest CLIs (`.github/workflows/ts-ingest.yml`) write the hobby briefing, pregame research, immutable pregame archive and settlements to Supabase Postgres, and the TanStack Start app in `apps/web` serves `/slate/$day` and `/observatory`. Same-day non-degrading refresh, which `scripts/hobby_coverage.py` only checked on the client, is now a database trigger.
+
+To go live: create a Supabase project, add the `DATABASE_URL` secret, set the repository variable `MAINER_TS_INGEST_ENABLED=true`, and run the workflow by hand once (`job: all`). Verified locally on December 14: offline replays of the 2026-12-13 and 2026-11-20 fixtures succeeded, as did live `ingest:snapshot`, `ingest:backtest` and `ingest:slate` runs. In the live run, MoneyPuck timed out for NYR and SEA (30/32, still publishable) and the COL logo timed out; both are recorded as partial. The Python workflows keep running until a separate cutover.
+
 ## November 20 ET — missed morning trigger and no-game briefing restored
 
 At 7:48 a.m. ET GitHub had no record of the 6:47 a.m. Daily Hobby Briefing trigger. The cause of the absent event is unconfirmed. [One-time recovery run 44738926523](https://github.com/linuxdood/mainer-special/actions/runs/44738926523) published the official November 20 no-game slate and verified the identical payload from the live feed at 7:49 a.m. ET. Signed-in rendering was not independently verified. The afternoon verification remains scheduled. A successful manual delivery does not verify the scheduler.

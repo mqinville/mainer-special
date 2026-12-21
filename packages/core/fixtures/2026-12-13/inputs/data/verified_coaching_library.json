@@ -1,0 +1,260 @@
+{
+  "reviewed_on": "2026-11-16",
+  "source_policy": "Team names and coaching priorities are linked to dated club/NHL reporting. This is reviewed source context, not game-day line deployment or confirmation that a coach has not changed since review.",
+  "teams": {
+    "MTL": {
+      "name": "Martin St-Louis",
+      "style": "Communication, teaching and development of a young skilled roster",
+      "commentary": "Montreal's September 2026 extension specifically credited St-Louis with communication and teaching during the club's improvement. This establishes an organizational coaching emphasis, not a documented game-day forecheck or defensive coverage system.",
+      "implication": "Interpret Montreal's observed shot attempts, xG share and high-danger chances alongside usage trends; do not attribute a particular change to St-Louis without new tactical reporting.",
+      "source_title": "Canadiens extend Martin St-Louis through a multi-year deal (Sep 14, 2026)",
+      "url": "https://www.nhl.com/canadiens/news/multi-year-contract-extension-for-martin-st-louis-sept-14-2026"
+    },
+    "NYR": {
+      "name": "Mike Sullivan",
+      "style": "Balanced line combinations and consistent offensive production",
+      "commentary": "In the NHL's August 2026 Rangers outlook, Sullivan discussed testing different combinations to establish balance and consistent production. This is evidence of the team's stated roster approach, not proof that today's lines are confirmed.",
+      "implication": "Compare Rangers Corsi, Fenwick, xG production and observed TOI trends; lineup changes must be separately confirmed before using individual shot projections.",
+      "source_title": "Inside look at New York Rangers (Aug 19, 2026)",
+      "url": "https://www.nhl.com/news/new-york-rangers-inside-look-for-2026-27-season-32-in-32"
+    },
+    "VAN": {
+      "name": "Manny Malhotra",
+      "style": "Connection, consistency and player development",
+      "commentary": "Vancouver's June 2026 announcement emphasized developing players, teaching, consistency and laying a foundation under Malhotra. No particular zone entry, forecheck or penalty-kill system is established by this announcement.",
+      "implication": "Compare verified 5v5 chances created and conceded, shot-attempt rates and player minutes. Treat tactical patterns as measured results, not stated coach schemes.",
+      "source_title": "Canucks appoint Manny Malhotra as head coach (Jun 2, 2026)",
+      "url": "https://media.canucks.com/news/press-releases/vancouver-canucks-name-manny-malhotra-23rd-head-coach-in-franchise-history"
+    },
+    "UTA": {
+      "name": "André Tourigny",
+      "style": "Fast play with puck poise; aggression balanced with patience",
+      "commentary": "In NHL reporting during Utah's 2026 playoff series, Tourigny described balancing aggressive play with patience, puck poise and speed rather than sacrificing control for pace. This supports a coaching priority, not a guarantee of matchup execution.",
+      "implication": "Test that stated balance against Utah's observed attempts for/against, expected-goals share, and high-danger differential, especially versus Vancouver's recent defensive pressure.",
+      "source_title": "Mammoth coach Tourigny on aggression, speed and poise (Apr 28, 2026)",
+      "url": "https://www.nhl.com/news/utah-coach-andre-tourigny-real-student-of-the-game"
+    },
+    "LAK": {
+      "name": "Peter Laviolette",
+      "style": "Offensive-zone motion, active support and more aggressive attacking concepts",
+      "commentary": "LA Kings camp reporting describes Laviolette encouraging puck movement, offensive-zone support and defensemen joining attacks. Players described a more aggressive offensive approach without abandoning defensive responsibility. These are attributed coaching priorities from training camp, not verified personnel or on-ice execution for today's matchup.",
+      "implication": "Compare recent 5v5 shot-attempt volume, offensive-zone pressure and power-play observations against actual results; do not infer tonight's PP units from the training-camp account.",
+      "source_title": "LA Kings Insider: Offense the Name of the Game at Kings Camp (Sep 21, 2026)",
+      "url": "https://www.nhl.com/kings/news/insider-offense-the-name-of-the-game-at-kings-training-camp",
+      "source_published_on": "2026-09-21",
+      "reviewed_on": "2026-11-17"
+    },
+    "BOS": {
+      "name": "Marco Sturm",
+      "style": "Defensive responsibility with controlled defenseman activation",
+      "commentary": "Boston's official October report describes Sturm's preference for defensemen joining the rush selectively; his November 16 practice comments emphasize maturity, composure, and development after recent losses. These statements establish coaching priorities rather than confirming a specific matchup tactic.",
+      "implication": "Check recent defenseman shots, ice time, team transition shot rates and verified combinations; defensive activation does not itself guarantee individual opportunities.",
+      "source_title": "Bruins Practice Report: Lohrei, Bruins Look to Bounce Back (Nov 16, 2026)",
+      "url": "https://www.nhl.com/bruins/news/topic/game-day-coverage/practice-report-lohrei-bruins-look-to-bounce-back",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17"
+    },
+    "EDM": {
+      "name": "Mike Babcock",
+      "style": "High practice standards, accountability and adaptation to current players",
+      "commentary": "In November 13 Oilers reporting, Connor McDavid credited Babcock with setting demanding team standards and energizing practices. Babcock emphasized adapting coaching methods rather than assuming past systems will work today. This is documented leadership context, not a sourced formation or special-teams deployment.",
+      "implication": "Evaluate actual opponent pressure, individual deployment and shifts before attributing changes to the coach; do not assume a pregame tactic from organizational messaging.",
+      "source_title": "Oilers: Babcock having fun ahead of Toronto return (Nov 13, 2026)",
+      "url": "https://www.nhl.com/news/blog-babcock-having-fun-with-oilers-ahead-of-making-his-return-to-toronto",
+      "source_published_on": "2026-11-13",
+      "reviewed_on": "2026-11-17"
+    },
+    "FLA": {
+      "name": "Paul Maurice",
+      "style": "Forechecking as a core team identity",
+      "commentary": "In a Florida Panthers game preview published October 22, Maurice explicitly identified the forecheck as a defining part of the team's game and criticized a recent performance for failing to establish it. This reports his stated emphasis; it does not prove present execution or a particular deployment.",
+      "implication": "Cross-check forecheck-related shot pressure, 5v5 territorial play and special-teams records independently; a coach's statement is not evidence of today's lines.",
+      "source_title": "Panthers: Preview at Pittsburgh (Oct 22, 2026)",
+      "url": "https://www.nhl.com/panthers/news/topic/previews/preview-panthers-close-out-back-to-back-in-pittsburgh",
+      "source_published_on": "2026-10-22",
+      "reviewed_on": "2026-11-17"
+    },
+    "NYI": {
+      "name": "Pete DeBoer",
+      "style": "Structured defensive responsibility and accountability",
+      "commentary": "Islanders club reporting describes DeBoer's emphasis on defensive structure and team accountability, citing players who noticed reduced chances against during his initial games. Those early observations are historical context, not evidence that tonight's groupings or defensive tactics are confirmed.",
+      "implication": "Check present game-level attempts conceded, opponent quality and observed player minutes separately; do not treat a coach's reputation as an automatic defensive advantage.",
+      "source_title": "Islanders Ahead of the Curve under Pete DeBoer (May 31, 2026)",
+      "url": "https://www.nhl.com/islanders/news/islanders-ahead-of-the-curve-for-2026-27-after-four-game-sample-size-under-pete-deboer",
+      "source_published_on": "2026-05-31",
+      "reviewed_on": "2026-11-17"
+    },
+    "BUF": {
+      "name": "Lindy Ruff",
+      "style": "Special-teams improvement, stable power-play units and puck control low in the zone",
+      "commentary": "At Buffalo's September 2026 camp opening, Ruff identified power-play performance as an improvement priority after a stronger prior-season penalty kill. The team discussed more consistent power-play units and puck control below the hash marks. The statements are planning evidence, not observed current PP1/PP2 memberships.",
+      "implication": "Measure actual recent power-play TOI, unit continuity, shots and chances; avoid inferring unit assignment or future conversion from the training-camp goal.",
+      "source_title": "Sabres: Ruff sets 2026-27 priorities (Sep 16, 2026)",
+      "url": "https://www.nhl.com/sabres/news/buffalo-sabres-training-camp-jarmo-kekalainen-lindy-ruff",
+      "source_published_on": "2026-09-16",
+      "reviewed_on": "2026-11-17"
+    },
+    "PHI": {
+      "name": "Rick Tocchet",
+      "style": "More aggressive transition play and connected five-player power-play support",
+      "commentary": "Flyers staff meeting coverage described plans to defend less through better puck possession and quicker attacks, and to coordinate forwards and defensemen more closely on the power play. These are publicly reported team objectives rather than verified present-game systems or line deployments.",
+      "implication": "Compare documented zone exits, team shot pressure, individual PP deployment and observed special-team personnel before claiming a player benefits from these plans.",
+      "source_title": "Flyers Coaches Gather Before Camp (Aug 27, 2026)",
+      "url": "https://www.nhl.com/flyers/news/flyers-coaches-gather-before-camp",
+      "source_published_on": "2026-08-27",
+      "reviewed_on": "2026-11-17"
+    },
+    "OTT": {
+      "name": "Travis Green",
+      "style": "Disciplined 200-foot play and accountable defensive details",
+      "commentary": "NHL reporting on November 11 attributed Ottawa's development under Green partly to demanding defensive discipline and responsible play throughout the rink, including improvements among young forwards. This is source-linked coaching context, not a confirmed tactic for the Winnipeg game.",
+      "implication": "Compare current shot suppression, chances conceded, and transition metrics; do not assume team discipline implies a player-specific hit rate.",
+      "source_title": "NHL: Green helping establish Senators foundations (Nov 11, 2026)",
+      "url": "https://www.nhl.com/news/travis-green-helping-to-set-foundational-steps-for-ottawa-senators-as-coach",
+      "source_published_on": "2026-11-11",
+      "reviewed_on": "2026-11-17"
+    },
+    "WPG": {
+      "name": "Scott Arniel",
+      "style": "Faster transitions, forechecking and defensive responsibility",
+      "commentary": "Winnipeg's October club report describes Arniel's offseason review emphasizing speed, structure, responsible rush defense and improved zone attacks. These are stated development goals and do not verify a particular lineup or that results have improved.",
+      "implication": "Check current L5/L10 pace and chance suppression against measured game data and deployed player TOI before claiming effects.",
+      "source_title": "Jets: Morrissey sees faster team taking shape (Oct 1, 2026)",
+      "url": "https://www.nhl.com/jets/news/topic/jets-news/morrissey-sees-faster-jets-team-taking-shape",
+      "source_published_on": "2026-10-01",
+      "reviewed_on": "2026-11-17"
+    },
+    "WSH": {
+      "name": "Spencer Carbery",
+      "style": "Organized power-play entries, zone recoveries and shot-generated momentum",
+      "commentary": "In Capitals reporting on November 14, Carbery described his expectations for an organized power play: controlled entries, offensive-zone time, recoveries, and shot/chance creation even when a goal does not result. He acknowledged inconsistent unit combinations. This does not establish today's PP1 or PP2 personnel.",
+      "implication": "Evaluate observed man-advantage minutes, entries, individual shots and opposing penalty-kill exposure separately; treat the mentioned unit experimentation as historical context.",
+      "source_title": "Capitals: Caps Seeking Power Surge (Nov 14, 2026)",
+      "url": "https://www.nhl.com/capitals/news/caps-seeking-power-surge",
+      "source_published_on": "2026-11-14",
+      "reviewed_on": "2026-11-17"
+    },
+    "TBL": {
+      "name": "Jon Cooper",
+      "style": "Simplified shoot-to-create power play and adaptable unit deployments",
+      "commentary": "Tampa Bay's October 29 club reporting described Cooper's power-play group seeking more shots and rebounds while trying multiple arrangements rather than relying solely on elaborate passing. Cooper explicitly described the units as a work in progress. None of those combinations is confirmed for today's game.",
+      "implication": "Cross-check independently dated PP1/PP2 observations and recent PP TOI, plus shot and rebound opportunities, instead of assuming the article's examples remain current.",
+      "source_title": "Lightning: Simplified power play and shooting mentality (Oct 29, 2026)",
+      "url": "https://www.nhl.com/lightning/news/simplified-lightning-power-play-clicks-with-shooting-mentality-oct-29-2026",
+      "source_published_on": "2026-10-29",
+      "reviewed_on": "2026-11-17"
+    },
+    "TOR": {
+      "name": "Jim Hiller",
+      "style": "Adaptable personnel and special-teams roles",
+      "commentary": "NHL's 2026-27 Toronto preview identifies Hiller as the new coach and describes his willingness to use young players in multiple roles, including preseason special teams. It does not verify tonight's assignments.",
+      "implication": "Verify today's PP/PK assignments and ice time from observed evidence, rather than extrapolating from preseason roles.",
+      "source_title": "NHL: Maple Leafs season preview (Sep 26, 2026)",
+      "url": "https://www.nhl.com/news/toronto-maple-leafs-season-preview-2026-27",
+      "source_published_on": "2026-09-26",
+      "reviewed_on": "2026-11-17"
+    },
+    "CHI": {
+      "name": "Jeff Blashill",
+      "style": "Developing speed and pressure as team identity",
+      "commentary": "An official Blackhawks interview published November 2 described Blashill discussing the team's speed-and-pressure identity. These are stated priorities, not proof of game-day execution.",
+      "implication": "Check game-level pace, territorial pressure and player TOI against observed data.",
+      "source_title": "Blackhawks: Blashill pregame media availability (Nov 2, 2026)",
+      "url": "https://www.nhl.com/blackhawks/video/topic/interviews/jeff-blashill-pregame-media-availability-11-2-26-6407804682112",
+      "source_published_on": "2026-11-02",
+      "reviewed_on": "2026-11-17"
+    },
+    "NSH": {
+      "name": "Andrew Brunette",
+      "style": "Competitive puck pressure and skating pace",
+      "commentary": "Following Nashville's November 7 game, Brunette attributed the team's developing identity partly to a line's pace, puck competitiveness and energy. The statement concerns observed previous games, not tonight's confirmed combinations.",
+      "implication": "Compare verified 5v5 shot pressure, recent unit minutes and puck recoveries; do not infer current line assignments.",
+      "source_title": "NHL: Predators defeat Blues (Nov 7, 2026)",
+      "url": "https://www.nhl.com/news/st-louis-blues-nashville-predators-game-recap-november-7-2026",
+      "source_published_on": "2026-11-07",
+      "reviewed_on": "2026-11-17"
+    },
+    "MIN": {
+      "name": "John Hynes",
+      "style": "Responsible defensive coverage and game-management discipline",
+      "commentary": "In a November 12 Minnesota game account, Hynes described adjustments to risky line changes and defensive coverage that reduced easy opponent chances. This is a source-linked coaching assessment, not a certified game-day scheme.",
+      "implication": "Cross-check scoring chances conceded, matchup deployments and blocks rather than claiming individual effects from one postgame observation.",
+      "source_title": "Wild game recap at Toronto (Nov 12, 2026)",
+      "url": "https://www.nhl.com/wild/news/minnesota-wild-toronto-maple-leafs-game-recap-november-12-2026-x7737",
+      "source_published_on": "2026-11-13",
+      "reviewed_on": "2026-11-17"
+    },
+    "ANA": {
+      "name": "Joel Quenneville",
+      "style": "Game-to-game personnel integration and adapting available forward roles",
+      "commentary": "NHL reporting in November identifies Quenneville as Anaheim coach and documents the expected reintegration of previously unavailable players. This is roster-management context, not independent evidence of a specific forecheck, PP unit or tactical scheme.",
+      "implication": "Check actual official roster status and observed player roles rather than presuming returning players' deployment.",
+      "source_title": "NHL Status Report: Terry makes season debut for Ducks (Nov 11, 2026)",
+      "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-november-11-2026",
+      "source_published_on": "2026-11-12",
+      "reviewed_on": "2026-11-17"
+    },
+    "STL": {
+      "name": "Jim Montgomery",
+      "style": "Earlier shots, less hesitation after offensive-zone possession",
+      "commentary": "In the Blues' November 16 preview, Montgomery criticized players for delaying shots while seeking perfect shooting lanes after sustained zone time. This is a documented coaching interpretation of a previous game, not proof of a present tactical change.",
+      "implication": "Compare verified shot attempts, shots on goal and blocked attempts against the opponent rather than assuming a higher shot total.",
+      "source_title": "Blues: Preview vs Ducks (Nov 16, 2026)",
+      "url": "https://www.nhl.com/blues/news/preview-blues-vs-ducks-11172026",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17"
+    },
+    "DAL": {
+      "name": "Glen Gulutzan",
+      "style": "Defensive identity and improving offensive execution",
+      "commentary": "A November 12 Stars club video identifies Gulutzan's emphasis on Dallas's defensive identity, while official earlier preseason coverage described seeking offensive gains from sound defensive habits. Neither source establishes tonight's game plan or lineup.",
+      "implication": "Review current defensive chances conceded, breakouts and offensive-zone pressures from recorded games; don't infer individual deployment.",
+      "source_title": "Stars: Gulutzan WPG at DAL pregame discussion (Nov 12, 2026)",
+      "url": "https://www.nhl.com/stars/video/topic/training-camp/wpg-dal-pregame-glen-gulutzan-6408293832112",
+      "source_published_on": "2026-11-12",
+      "reviewed_on": "2026-11-17"
+    },
+    "VGK": {
+      "name": "Ryan Craig",
+      "style": "Puck-moving defenders, defensive activation and competitive role distribution",
+      "commentary": "NHL's September coaching preview describes Craig's stated intention to involve defensemen offensively, balance goaltending usage and preserve elements of the existing Vegas system. This is a preseason intention, not current verified special-teams or goalie assignments.",
+      "implication": "Check individual defenseman shot metrics, recent minutes and official personnel before interpreting these priorities as on-ice changes.",
+      "source_title": "NHL: Craig on Golden Knights' mindset (Sep 15, 2026)",
+      "url": "https://www.nhl.com/news/ryan-craig-talks-vegas-golden-knights-mindset-entering-season",
+      "source_published_on": "2026-09-15",
+      "reviewed_on": "2026-11-17"
+    },
+    "CGY": {
+      "name": "Ryan Huska",
+      "style": "Simple puck progression and attacking-zone skill opportunities",
+      "commentary": "In November 9 NHL game reporting, Huska described playing more simply and relying on skilled plays once Calgary reaches the offensive zone. This is a previously observed coaching statement, not an assumption about tonight's lineup or PP personnel.",
+      "implication": "Verify entries, shots and zone chances together with actual player usage before attributing improvements to these priorities.",
+      "source_title": "NHL: Flames rally past Flyers (Nov 8, 2026)",
+      "url": "https://www.nhl.com/news/philadelphia-flyers-calgary-flames-game-recap-november-8-2026",
+      "source_published_on": "2026-11-09",
+      "reviewed_on": "2026-11-17"
+    },
+    "SJS": {
+      "name": "Ryan Warsofsky",
+      "style": "Fast forecheck and simple direct attacking play",
+      "commentary": "In a November 16 Sharks game recap, Warsofsky described the club's strong first period in terms of skating speed, forechecking and simple play behind the opponent. This is an attributed assessment of one earlier game, not a guarantee the style will recur tonight.",
+      "implication": "Cross-check verified shot pressure, forecheck outcomes, transition play and player-level ice time independently.",
+      "source_title": "Sharks: Win ends Predators streak (Nov 16, 2026)",
+      "url": "https://www.nhl.com/sharks/news/nashville-predators-san-jose-sharks-game-recap-november-15-2026-x4549",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17"
+    },
+    "CBJ": {
+      "name": "Don Granato (acting; Rick Bowness absent)",
+      "style": "Interim bench leadership with coordination of coaching preparation",
+      "commentary": "On November 16, NHL reporting identified assistant Don Granato as acting coach during Rick Bowness's health-related absence. Granato described working closely with Bowness on practice and video preparation. Bowness's exact return to the bench remained unconfirmed; this is not confirmation of who ultimately led the November 17 game.",
+      "implication": "Preserve acting-coach uncertainty and do not attribute an established game-day scheme or deployment to either coach without direct pregame evidence.",
+      "source_title": "NHL: Bowness planning on return during road trip (Nov 16, 2026)",
+      "url": "https://www.nhl.com/news/columbus-blue-jackets-coach-rick-bowness-planning-to-return-during-road-trip",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17",
+      "role_status": "acting_reported",
+      "game_day_bench_status": "unconfirmed"
+    }
+  }
+}

@@ -1,0 +1,897 @@
+{
+  "day": "2026-12-13",
+  "recorded_at_utc": "2026-12-13T22:39:48+00:00",
+  "no_game": false,
+  "responses": {
+    "https://api-web.nhle.com/v1/club-schedule-season/ANA/20262027": {
+      "status": 200,
+      "file": "responses/6490167c45c9de174f91.gz",
+      "bytes": 183724
+    },
+    "https://api-web.nhle.com/v1/club-schedule-season/BOS/20262027": {
+      "status": 200,
+      "file": "responses/251ecd79a9c9cd900bbd.gz",
+      "bytes": 174039
+    },
+    "https://api-web.nhle.com/v1/club-schedule-season/CAR/20262027": {
+      "status": 200,
+      "file": "responses/3d143dbac5ef45632a23.gz",
+      "bytes": 187950
+    },
+    "https://api-web.nhle.com/v1/club-schedule-season/CBJ/20262027": {
+      "status": 200,
+      "file": "responses/9e579162f2937f91647e.gz",
+      "bytes": 186253
+    },
+    "https://api-web.nhle.com/v1/club-schedule-season/NYR/20262027": {
+      "status": 200,
+      "file": "responses/d2899b292713a1941c6f.gz",
+      "bytes": 175495
+    },
+    "https://api-web.nhle.com/v1/club-schedule-season/STL/20262027": {
+      "status": 200,
+      "file": "responses/91abfb57abbe7aa5d398.gz",
+      "bytes": 187046
+    },
+    "https://api-web.nhle.com/v1/club-schedule-season/TBL/20262027": {
+      "status": 200,
+      "file": "responses/e603bed03b55a9b47abb.gz",
+      "bytes": 175353
+    },
+    "https://api-web.nhle.com/v1/club-schedule-season/TOR/20262027": {
+      "status": 200,
+      "file": "responses/877e4e98339fb643a928.gz",
+      "bytes": 185922
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020326/boxscore": {
+      "status": 200,
+      "file": "responses/2982bcddaedb93a8135d.gz",
+      "bytes": 13316
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020327/boxscore": {
+      "status": 200,
+      "file": "responses/265e862b8a1cff4046c1.gz",
+      "bytes": 13291
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020328/boxscore": {
+      "status": 200,
+      "file": "responses/d0ed99bec1fb869b3b5f.gz",
+      "bytes": 13411
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020329/boxscore": {
+      "status": 200,
+      "file": "responses/4ac37f0caa437d0fde99.gz",
+      "bytes": 13229
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020330/boxscore": {
+      "status": 200,
+      "file": "responses/afac54f7631750c6c0cd.gz",
+      "bytes": 13254
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020331/boxscore": {
+      "status": 200,
+      "file": "responses/c2a99401d80b4535f15e.gz",
+      "bytes": 13655
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020332/boxscore": {
+      "status": 200,
+      "file": "responses/4aaa4cf9d5abc4ffe9b2.gz",
+      "bytes": 13293
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020344/boxscore": {
+      "status": 200,
+      "file": "responses/65a36f5aebe874be7502.gz",
+      "bytes": 13641
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020346/boxscore": {
+      "status": 200,
+      "file": "responses/37206197c947e4404cdb.gz",
+      "bytes": 13239
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020347/boxscore": {
+      "status": 200,
+      "file": "responses/21d1e666b75c61d20160.gz",
+      "bytes": 13302
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020349/boxscore": {
+      "status": 200,
+      "file": "responses/3c959b61449f61b1dbf1.gz",
+      "bytes": 13483
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020352/boxscore": {
+      "status": 200,
+      "file": "responses/a76cb9ec5148026cdece.gz",
+      "bytes": 13359
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020359/boxscore": {
+      "status": 200,
+      "file": "responses/3c630bbd48f39fc7abe9.gz",
+      "bytes": 13356
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020363/boxscore": {
+      "status": 200,
+      "file": "responses/b38ace347e53baa98376.gz",
+      "bytes": 13389
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020364/boxscore": {
+      "status": 200,
+      "file": "responses/cf0d8e0d6bbb3308a426.gz",
+      "bytes": 13549
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020373/boxscore": {
+      "status": 200,
+      "file": "responses/d85eadfcea7ce32c9d6a.gz",
+      "bytes": 13526
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020374/boxscore": {
+      "status": 200,
+      "file": "responses/17a4d8bf505bcae6229d.gz",
+      "bytes": 13558
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020375/boxscore": {
+      "status": 200,
+      "file": "responses/2ef534539a066c39e1ac.gz",
+      "bytes": 13396
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020376/boxscore": {
+      "status": 200,
+      "file": "responses/53c089f60c5b3a7f1153.gz",
+      "bytes": 13270
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020377/boxscore": {
+      "status": 200,
+      "file": "responses/da04cbfc688b411caac7.gz",
+      "bytes": 13274
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020378/boxscore": {
+      "status": 200,
+      "file": "responses/682e990fbe113dcc89db.gz",
+      "bytes": 13504
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020381/boxscore": {
+      "status": 200,
+      "file": "responses/74842cb1d2cee51771af.gz",
+      "bytes": 13407
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020383/boxscore": {
+      "status": 200,
+      "file": "responses/a8bf2f7d2e067c5ff1b0.gz",
+      "bytes": 13353
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020385/boxscore": {
+      "status": 200,
+      "file": "responses/729749e029ba3e8c75d8.gz",
+      "bytes": 13301
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020386/boxscore": {
+      "status": 200,
+      "file": "responses/5f370e6d0bdad8080f8d.gz",
+      "bytes": 13363
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020387/boxscore": {
+      "status": 200,
+      "file": "responses/54951b5289d33a5d43b7.gz",
+      "bytes": 13077
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020388/boxscore": {
+      "status": 200,
+      "file": "responses/39414505a95e868a4ec5.gz",
+      "bytes": 13548
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020390/boxscore": {
+      "status": 200,
+      "file": "responses/60e716793229ec82e1b3.gz",
+      "bytes": 13353
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020393/boxscore": {
+      "status": 200,
+      "file": "responses/e4597f5e614ee80c7521.gz",
+      "bytes": 13424
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020398/boxscore": {
+      "status": 200,
+      "file": "responses/bebdf5987f63b24ce71d.gz",
+      "bytes": 13275
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020400/boxscore": {
+      "status": 200,
+      "file": "responses/7a6a6dd94eeb24ec8b63.gz",
+      "bytes": 13652
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020403/boxscore": {
+      "status": 200,
+      "file": "responses/30905a35c31aad92e2a3.gz",
+      "bytes": 13484
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020404/boxscore": {
+      "status": 200,
+      "file": "responses/43cba54636d39034c5b8.gz",
+      "bytes": 13392
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020407/boxscore": {
+      "status": 200,
+      "file": "responses/068c53ba2f9769fae31f.gz",
+      "bytes": 13427
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020409/boxscore": {
+      "status": 200,
+      "file": "responses/3b20ee3c17e65f4c1233.gz",
+      "bytes": 13259
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020411/boxscore": {
+      "status": 200,
+      "file": "responses/1c12c3ae67f209fe34ed.gz",
+      "bytes": 13323
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020412/boxscore": {
+      "status": 200,
+      "file": "responses/7e7d30cefefa5c4e0965.gz",
+      "bytes": 13260
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020413/boxscore": {
+      "status": 200,
+      "file": "responses/5dd0c3cf22d0146044e8.gz",
+      "bytes": 13373
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020414/boxscore": {
+      "status": 200,
+      "file": "responses/bf1e301186e171ffaa63.gz",
+      "bytes": 13180
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020416/boxscore": {
+      "status": 200,
+      "file": "responses/b4a77be03127a0b1d63b.gz",
+      "bytes": 13390
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020419/boxscore": {
+      "status": 200,
+      "file": "responses/8870c08f1d662ee25a24.gz",
+      "bytes": 13341
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020420/boxscore": {
+      "status": 200,
+      "file": "responses/b6d2072d646236637d2a.gz",
+      "bytes": 13306
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020421/boxscore": {
+      "status": 200,
+      "file": "responses/df350b3fd41def2df977.gz",
+      "bytes": 13367
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020422/boxscore": {
+      "status": 200,
+      "file": "responses/7757405f9007334310ba.gz",
+      "bytes": 13414
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020426/boxscore": {
+      "status": 200,
+      "file": "responses/603c5e8a23ee094a6ebf.gz",
+      "bytes": 13276
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020429/boxscore": {
+      "status": 200,
+      "file": "responses/6c2d01bd0bbff9b331ab.gz",
+      "bytes": 13430
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020431/boxscore": {
+      "status": 200,
+      "file": "responses/9c765c1d76d25e52c491.gz",
+      "bytes": 13344
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020432/boxscore": {
+      "status": 200,
+      "file": "responses/91bcccc0bd9869742236.gz",
+      "bytes": 13628
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020433/boxscore": {
+      "status": 200,
+      "file": "responses/bcc9cbe14ec777a4177c.gz",
+      "bytes": 13363
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020440/boxscore": {
+      "status": 200,
+      "file": "responses/fd6246cbc78f43d2dd8f.gz",
+      "bytes": 13488
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020443/boxscore": {
+      "status": 200,
+      "file": "responses/7a21caf194000aedf327.gz",
+      "bytes": 13418
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020445/boxscore": {
+      "status": 200,
+      "file": "responses/5728c2cec497671fbbc8.gz",
+      "bytes": 13399
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020446/boxscore": {
+      "status": 200,
+      "file": "responses/8abaf496e49f14c23375.gz",
+      "bytes": 13367
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020447/boxscore": {
+      "status": 200,
+      "file": "responses/e18fd94498962c60c1e9.gz",
+      "bytes": 13216
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020448/boxscore": {
+      "status": 200,
+      "file": "responses/dc040b35beb8102eeaff.gz",
+      "bytes": 13434
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020451/boxscore": {
+      "status": 200,
+      "file": "responses/1ca9bf9713b64e2abc42.gz",
+      "bytes": 13110
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020453/boxscore": {
+      "status": 200,
+      "file": "responses/7aae927ad03a61510409.gz",
+      "bytes": 13556
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020460/boxscore": {
+      "status": 200,
+      "file": "responses/dd9eeacc87ea8750f006.gz",
+      "bytes": 13360
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020461/boxscore": {
+      "status": 200,
+      "file": "responses/238707ef2315435e7c5c.gz",
+      "bytes": 13428
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020462/boxscore": {
+      "status": 200,
+      "file": "responses/6d2ffa894176b04232c2.gz",
+      "bytes": 13237
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020463/boxscore": {
+      "status": 200,
+      "file": "responses/66c8405806618f2f07ef.gz",
+      "bytes": 13335
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020464/boxscore": {
+      "status": 200,
+      "file": "responses/f641e5cddb1e1b3cf712.gz",
+      "bytes": 13384
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020466/boxscore": {
+      "status": 200,
+      "file": "responses/3e5b9ecc68bde2e83caa.gz",
+      "bytes": 13580
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020469/boxscore": {
+      "status": 200,
+      "file": "responses/c05b948b8298b0dbbefb.gz",
+      "bytes": 13308
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020470/boxscore": {
+      "status": 200,
+      "file": "responses/ef56346f3c54cf553df1.gz",
+      "bytes": 13122
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020471/boxscore": {
+      "status": 200,
+      "file": "responses/06b0ca3556145ad980aa.gz",
+      "bytes": 13579
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020472/boxscore": {
+      "status": 200,
+      "file": "responses/152e2f49c29d834e6e11.gz",
+      "bytes": 13281
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020473/boxscore": {
+      "status": 200,
+      "file": "responses/2d56fb884d37d7cd6627.gz",
+      "bytes": 13257
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020474/boxscore": {
+      "status": 200,
+      "file": "responses/19bc546aec443b724b59.gz",
+      "bytes": 13155
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020475/boxscore": {
+      "status": 200,
+      "file": "responses/31665b38d5a6117009d0.gz",
+      "bytes": 13251
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020477/boxscore": {
+      "status": 200,
+      "file": "responses/8a2b3810b1ab675866e1.gz",
+      "bytes": 13512
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020478/boxscore": {
+      "status": 200,
+      "file": "responses/011f4cc6661638c3a351.gz",
+      "bytes": 13192
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020479/boxscore": {
+      "status": 200,
+      "file": "responses/5333b974aa5c33d4dc68.gz",
+      "bytes": 13189
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020480/boxscore": {
+      "status": 200,
+      "file": "responses/4594612a5357af8773d5.gz",
+      "bytes": 13240
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020481/boxscore": {
+      "status": 200,
+      "file": "responses/81053530e79a630a8425.gz",
+      "bytes": 13308
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020483/boxscore": {
+      "status": 200,
+      "file": "responses/56047d78e558583420f7.gz",
+      "bytes": 13716
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020484/boxscore": {
+      "status": 200,
+      "file": "responses/bd5e2f9ccd9c1634c757.gz",
+      "bytes": 13206
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020487/boxscore": {
+      "status": 200,
+      "file": "responses/665d8c52492c14ddee98.gz",
+      "bytes": 13317
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020488/boxscore": {
+      "status": 200,
+      "file": "responses/2687b7fee6fd43e3bf78.gz",
+      "bytes": 13489
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020490/boxscore": {
+      "status": 200,
+      "file": "responses/00a6e6ca09e96296ad4e.gz",
+      "bytes": 13272
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020491/boxscore": {
+      "status": 200,
+      "file": "responses/e4118119bab1bdbbdbc6.gz",
+      "bytes": 13343
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020497/boxscore": {
+      "status": 200,
+      "file": "responses/be559cce5628b3445f05.gz",
+      "bytes": 13439
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020500/boxscore": {
+      "status": 200,
+      "file": "responses/759393f9f50f85055ee8.gz",
+      "bytes": 13379
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020502/boxscore": {
+      "status": 200,
+      "file": "responses/cf5a249397dbfa47f391.gz",
+      "bytes": 13531
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020505/boxscore": {
+      "status": 200,
+      "file": "responses/1616b11312cc096177c7.gz",
+      "bytes": 13534
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020507/boxscore": {
+      "status": 200,
+      "file": "responses/f7578bd27571434c8b21.gz",
+      "bytes": 13386
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020510/boxscore": {
+      "status": 200,
+      "file": "responses/fa654d12b8ff719f3edb.gz",
+      "bytes": 13274
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020511/boxscore": {
+      "status": 200,
+      "file": "responses/627908a56be2503fa2bd.gz",
+      "bytes": 13376
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020512/boxscore": {
+      "status": 200,
+      "file": "responses/95866de82de2cc3db778.gz",
+      "bytes": 13494
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020513/boxscore": {
+      "status": 200,
+      "file": "responses/a8c94a319a6b4b334893.gz",
+      "bytes": 13259
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020514/boxscore": {
+      "status": 200,
+      "file": "responses/4be71fe1cfe5ab300ede.gz",
+      "bytes": 13425
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020515/boxscore": {
+      "status": 200,
+      "file": "responses/6124ad48295e626ccb8c.gz",
+      "bytes": 13507
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020516/boxscore": {
+      "status": 200,
+      "file": "responses/ce5f5c5fd516d3a33437.gz",
+      "bytes": 13387
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020518/boxscore": {
+      "status": 200,
+      "file": "responses/ab2708e54e149e2f966e.gz",
+      "bytes": 13267
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020519/boxscore": {
+      "status": 200,
+      "file": "responses/921553c8d4eb88f97a8d.gz",
+      "bytes": 13316
+    },
+    "https://api-web.nhle.com/v1/gamecenter/2026020523/boxscore": {
+      "status": 200,
+      "file": "responses/f6b99f13f9dc5c648262.gz",
+      "bytes": 13345
+    },
+    "https://api-web.nhle.com/v1/roster/ANA/current": {
+      "status": 200,
+      "file": "responses/a0ac8e5615c116582e3f.gz",
+      "bytes": 10165
+    },
+    "https://api-web.nhle.com/v1/roster/BOS/current": {
+      "status": 200,
+      "file": "responses/e369fd1566073bf19235.gz",
+      "bytes": 11206
+    },
+    "https://api-web.nhle.com/v1/roster/CAR/current": {
+      "status": 200,
+      "file": "responses/66e790ff42d123521fce.gz",
+      "bytes": 9678
+    },
+    "https://api-web.nhle.com/v1/roster/CBJ/current": {
+      "status": 200,
+      "file": "responses/491477e8b5aa170645ef.gz",
+      "bytes": 10309
+    },
+    "https://api-web.nhle.com/v1/roster/NYR/current": {
+      "status": 200,
+      "file": "responses/87c50b9956ca62df65c9.gz",
+      "bytes": 13044
+    },
+    "https://api-web.nhle.com/v1/roster/STL/current": {
+      "status": 200,
+      "file": "responses/7b858ee1d989635d836b.gz",
+      "bytes": 10620
+    },
+    "https://api-web.nhle.com/v1/roster/TBL/current": {
+      "status": 200,
+      "file": "responses/ae8f6e70ad7998f0da8e.gz",
+      "bytes": 11980
+    },
+    "https://api-web.nhle.com/v1/roster/TOR/current": {
+      "status": 200,
+      "file": "responses/cfdb4f674f804d297d0a.gz",
+      "bytes": 12910
+    },
+    "https://api-web.nhle.com/v1/score/2026-12-13": {
+      "status": 200,
+      "file": "responses/eeedd4aeaee6542bc8f3.gz",
+      "bytes": 19475
+    },
+    "https://api.github.com/repos/xtheredshirtx/fanduel-player-data/contents/NHL/csv": {
+      "status": 200,
+      "file": "responses/bf669f0975f877591295.gz",
+      "bytes": 9239
+    },
+    "https://assets.nhle.com/logos/nhl/svg/ANA_dark.svg": {
+      "status": 200,
+      "file": "responses/9ea75cc8bb5b421af1cd.gz",
+      "bytes": 16710
+    },
+    "https://assets.nhle.com/logos/nhl/svg/BOS_dark.svg": {
+      "status": 200,
+      "file": "responses/520ed5027890d0e1c3da.gz",
+      "bytes": 2334
+    },
+    "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg": {
+      "status": 200,
+      "file": "responses/2c54531820bf6664eb5a.gz",
+      "bytes": 2876
+    },
+    "https://assets.nhle.com/logos/nhl/svg/CBJ_dark.svg": {
+      "status": 200,
+      "file": "responses/bc62c5e0a7c0e0cd8a2c.gz",
+      "bytes": 5922
+    },
+    "https://assets.nhle.com/logos/nhl/svg/NYR_dark.svg": {
+      "status": 200,
+      "file": "responses/e0dd9ff7594fba7f1a75.gz",
+      "bytes": 5123
+    },
+    "https://assets.nhle.com/logos/nhl/svg/STL_dark.svg": {
+      "status": 200,
+      "file": "responses/f0204f24fdccd358d1aa.gz",
+      "bytes": 2661
+    },
+    "https://assets.nhle.com/logos/nhl/svg/TBL_dark.svg": {
+      "status": 200,
+      "file": "responses/2ede81bdfdcf7e2f5e3f.gz",
+      "bytes": 1360
+    },
+    "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg": {
+      "status": 200,
+      "file": "responses/3ce11b4188bba03d2593.gz",
+      "bytes": 20117
+    },
+    "https://daily.hockey/games/2026020527/bos-at-car-2026-12-13": {
+      "status": 200,
+      "file": "responses/28a253766bd7ebac8d34.gz",
+      "bytes": 198646
+    },
+    "https://daily.hockey/games/2026020528/cbj-at-nyr-2026-12-13": {
+      "status": 200,
+      "file": "responses/b4f1cf32a5959e09034e.gz",
+      "bytes": 152811
+    },
+    "https://daily.hockey/games/2026020529/ana-at-tor-2026-12-13": {
+      "status": 200,
+      "file": "responses/d9a6dab6fac7bb6d2702.gz",
+      "bytes": 148686
+    },
+    "https://daily.hockey/games/2026020530/tbl-at-stl-2026-12-13": {
+      "status": 200,
+      "file": "responses/237dfdb20a6d385036cf.gz",
+      "bytes": 148861
+    },
+    "https://daily.hockey/teams/boston-bruins/lines": {
+      "status": 200,
+      "file": "responses/bf65b389e610e8f06c4a.gz",
+      "bytes": 85759
+    },
+    "https://daily.hockey/teams/carolina-hurricanes/lines": {
+      "status": 200,
+      "file": "responses/60bd46e3bca24a3a57e2.gz",
+      "bytes": 86274
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/ANA.csv": {
+      "status": 200,
+      "file": "responses/f800eea0aabc1ba341a9.gz",
+      "bytes": 21963,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/BOS.csv": {
+      "status": 200,
+      "file": "responses/3f5d5a34e97f05b21c87.gz",
+      "bytes": 20812,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/BUF.csv": {
+      "status": 200,
+      "file": "responses/065552f227df650e4629.gz",
+      "bytes": 20795,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/CAR.csv": {
+      "status": 200,
+      "file": "responses/288528eb365232c6b0b2.gz",
+      "bytes": 20821,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/CBJ.csv": {
+      "status": 200,
+      "file": "responses/7d98f801789c4a73ba6e.gz",
+      "bytes": 19671,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/CGY.csv": {
+      "status": 200,
+      "file": "responses/6d73d21d349e352fdcea.gz",
+      "bytes": 22048,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/CHI.csv": {
+      "status": 200,
+      "file": "responses/71a6247e5269c427d249.gz",
+      "bytes": 21958,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/COL.csv": {
+      "status": 200,
+      "file": "responses/5da116ce7f4bc0089063.gz",
+      "bytes": 20843,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/DAL.csv": {
+      "status": 200,
+      "file": "responses/e14e6eb2087c6a75aa2c.gz",
+      "bytes": 20149,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/DET.csv": {
+      "status": 200,
+      "file": "responses/262c8f33b042f5724956.gz",
+      "bytes": 20874,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/EDM.csv": {
+      "status": 200,
+      "file": "responses/269a9586927d873dd06b.gz",
+      "bytes": 22493,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/FLA.csv": {
+      "status": 200,
+      "file": "responses/f7e16a84facde773a375.gz",
+      "bytes": 21326,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/LAK.csv": {
+      "status": 200,
+      "file": "responses/f84f75ce7e94d6da61de.gz",
+      "bytes": 19661,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/MIN.csv": {
+      "status": 200,
+      "file": "responses/065219ef432ca0efa7c4.gz",
+      "bytes": 22553,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/MTL.csv": {
+      "status": 200,
+      "file": "responses/dd170c3e9a21fa71c4c0.gz",
+      "bytes": 21952,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/NJD.csv": {
+      "status": 200,
+      "file": "responses/b602411e619329e6a252.gz",
+      "bytes": 21382,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/NSH.csv": {
+      "status": 200,
+      "file": "responses/2ba630e8a050da33660d.gz",
+      "bytes": 21412,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/NYI.csv": {
+      "status": 200,
+      "file": "responses/fb01a66c2ace4d84f77e.gz",
+      "bytes": 20814,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/NYR.csv": {
+      "status": 200,
+      "file": "responses/5fa0a493d5721b09ab7e.gz",
+      "bytes": 20818,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/OTT.csv": {
+      "status": 200,
+      "file": "responses/5431ed11e0efd083ddb0.gz",
+      "bytes": 22513,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/PHI.csv": {
+      "status": 200,
+      "file": "responses/e8a9cfd5ead1177dcf5f.gz",
+      "bytes": 21946,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/PIT.csv": {
+      "status": 200,
+      "file": "responses/2958fb082dfd0c5894c5.gz",
+      "bytes": 21389,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/SEA.csv": {
+      "status": 200,
+      "file": "responses/7c487fb53ba9f452faf4.gz",
+      "bytes": 20191,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/SJS.csv": {
+      "status": 200,
+      "file": "responses/7ab389d70eae281ec744.gz",
+      "bytes": 23158,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/STL.csv": {
+      "status": 200,
+      "file": "responses/a0bab825a874e1d52d9b.gz",
+      "bytes": 21445,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/TBL.csv": {
+      "status": 200,
+      "file": "responses/9192200bdd84e16fc331.gz",
+      "bytes": 20228,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/TOR.csv": {
+      "status": 200,
+      "file": "responses/481bf81b3de8b7bafc89.gz",
+      "bytes": 21383,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/UTA.csv": {
+      "status": 200,
+      "file": "responses/bf3156512b2da4074575.gz",
+      "bytes": 21981,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/VAN.csv": {
+      "status": 200,
+      "file": "responses/aa452b6b4451cd4f6a65.gz",
+      "bytes": 22519,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/VGK.csv": {
+      "status": 200,
+      "file": "responses/9a050637d517d532aa7f.gz",
+      "bytes": 21978,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/WPG.csv": {
+      "status": 200,
+      "file": "responses/9b15a950b706d0ee06d3.gz",
+      "bytes": 22591,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamGameByGame/2026/regular/WSH.csv": {
+      "status": 200,
+      "file": "responses/880fe0fd37b0e507f591.gz",
+      "bytes": 19661,
+      "trimmed": "moneypuck_team_5on5_rows_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/ANA.csv": {
+      "status": 200,
+      "file": "responses/0e4c7e6fdfad26f4af96.gz",
+      "bytes": 82243,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/BOS.csv": {
+      "status": 200,
+      "file": "responses/1b42583f50c9021d45c8.gz",
+      "bytes": 77927,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/CAR.csv": {
+      "status": 200,
+      "file": "responses/521eddc1d25fc61a723c.gz",
+      "bytes": 78937,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/CBJ.csv": {
+      "status": 200,
+      "file": "responses/1bcd08c997e79b459a62.gz",
+      "bytes": 73498,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/NYR.csv": {
+      "status": 200,
+      "file": "responses/a0098d8dd5580f716495.gz",
+      "bytes": 77595,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/STL.csv": {
+      "status": 200,
+      "file": "responses/5418cb28d9c79e2e4cd4.gz",
+      "bytes": 81031,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/TBL.csv": {
+      "status": 200,
+      "file": "responses/af13c3960dee2fbf73d9.gz",
+      "bytes": 75542,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://moneypuck.com/moneypuck/playerData/teamPlayerGameByGame/2026/regular/skaters/TOR.csv": {
+      "status": 200,
+      "file": "responses/52a5dfd891639e0785a4.gz",
+      "bytes": 80104,
+      "trimmed": "moneypuck_skater_5on5_5on4_rows_and_used_columns_only"
+    },
+    "https://raw.githubusercontent.com/xtheredshirtx/fanduel-player-data/main/NHL/csv/NHL_goalies_game_log_2026-27_as_of_2026-12-13.csv": {
+      "status": 200,
+      "file": "responses/4c153c6ecbe8061a2ba6.gz",
+      "bytes": 71059
+    },
+    "https://raw.githubusercontent.com/xtheredshirtx/fanduel-player-data/main/NHL/csv/NHL_skaters_game_log_2026-27_as_of_2026-12-13.csv": {
+      "status": 200,
+      "file": "responses/52a9d5a6feb29cb71580.gz",
+      "bytes": 1276638
+    }
+  }
+}
