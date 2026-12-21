@@ -1,6 +1,7 @@
 /**
- * Offline replay of fixtures recorded by record.py. Used by golden parity
- * tests and by the ingest CLIs' `--replay <dir>` offline mode.
+ * Offline replay of the frozen recorded fixtures (`2026-12-13/`, `2026-11-20/`;
+ * recorded before cutover by the since-removed Python recorder). Used by golden
+ * parity tests and by the ingest CLIs' `--replay <dir>` offline mode.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -60,14 +61,14 @@ export function replayContext(dir: string, misses: string[] = []): PipelineConte
 	};
 }
 
-/** Read a gzip-compressed golden produced by `record.py replay`. */
+/** Read a gzip-compressed golden: the legacy Python pipeline's output over the recorded bytes (frozen baseline). */
 export function loadExpected<T = unknown>(dir: string, name: string): T {
 	return JSON.parse(
 		new TextDecoder().decode(Bun.gunzipSync(readFileSync(join(dir, "expected", `${name}.json.gz`)))),
 	) as T;
 }
 
-/** Read a JSON input copied from data/ at record time (archives, coaching library). */
+/** Read a JSON input copied from the legacy data/ at record time (archives, coaching library). */
 export function loadInput<T = unknown>(dir: string, relative: string): T {
 	return JSON.parse(readFileSync(join(dir, "inputs", relative), "utf8")) as T;
 }
