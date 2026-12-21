@@ -47,6 +47,8 @@ All three CLIs take `--day YYYY-MM-DD` (an America/Toronto slate day; defaults t
 
 ## Environment
 - `DATABASE_URL` (required). It is server-only. Bun loads `.env` automatically. Local Supabase: `postgresql://postgres:postgres@127.0.0.1:55322/postgres`.
+  - Production (Supabase cloud) uses the **session pooler** URL: `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require`. The direct `db.<ref>.supabase.co` host is IPv6-only on the free plan, and GitHub-hosted runners have no IPv6. URL-encode special characters in the password.
+  - Keep the production URL out of `.env` (which stays on local Supabase) and in a git-ignored `.env.cloud`, then pass it explicitly: `bun --env-file=.env.cloud run <script>`. `.gitignore` excludes `.env` and `.env.*` except `.env.example`.
 - `GITHUB_TOKEN` (optional). It raises the GitHub contents API rate limit and is sent to `api.github.com` only.
 
 Live runs need outbound access to `api-web.nhle.com`, `assets.nhle.com`, `moneypuck.com`, `api.github.com`/`raw.githubusercontent.com` and `daily.hockey`.
@@ -54,9 +56,20 @@ Live runs need outbound access to `api-web.nhle.com`, `assets.nhle.com`, `moneyp
 ## Where ingest runs
 - **Locally**, against the Supabase started by `bunx supabase start` (Docker, project `mainer-special`, Postgres on 55322, Studio on 55323). Run the commands by hand.
   - `bunx supabase status` may print another local project's URLs. Use `docker ps` to confirm the `supabase_db_mainer-special` port.
-- **GitHub Actions** (`.github/workflows/ts-ingest.yml`) runs on the schedule above, only from the default branch, and only when the repo variable `MAINER_TS_INGEST_ENABLED` is `true`. It uses the `DATABASE_URL` secret.
-  - GitHub-hosted runners cannot reach a database on `127.0.0.1`. Enable the scheduled job only once `DATABASE_URL` points at a database reachable from the internet (for example, hosted Supabase).
-  - The job runs `bun run db:migrate` before ingesting.
+- **Production: GitHub Actions against Supabase cloud.** `.github/workflows/ts-ingest.yml` runs on the schedule above, only from the default branch, and only when the repo variable `MAINER_TS_INGEST_ENABLED` is `true`. It connects with the `DATABASE_URL` repo secret (the session pooler URL above).
+  - GitHub-hosted runners cannot reach a database on `127.0.0.1`; the local Supabase is for development and tests only.
+  - The job runs `bun run db:migrate` before ingesting, so merged migrations reach production on the next run.
+  - Manual run: `gh workflow run ts-ingest.yml -f job=all` (or `snapshot`, `backtest`, `slate`; optional `-f day=YYYY-MM-DD`), then `gh run watch`. Dispatches queue one at a time (concurrency group `mainer-ts-ingest`).
+  - Scheduled runs can start late; snapshot and backtest are scheduled early so the freeze still happens before puck drop.
+
+### Setting up a production database
+1. Create a Supabase project (East US is closest to GitHub-hosted runners). Optional hardening: turn off the Data API (nothing uses it; RLS has no policies and anon/authenticated grants are revoked) and enforce SSL.
+2. Copy the session pooler URL into `.env.cloud` as `DATABASE_URL=…?sslmode=require`, then `chmod 600 .env.cloud`.
+3. `bun --env-file=.env.cloud run db:migrate` and `bun --env-file=.env.cloud run db:import` (legacy history, idempotent).
+4. `grep '^DATABASE_URL=' .env.cloud | cut -d= -f2- | gh secret set DATABASE_URL` and `gh variable set MAINER_TS_INGEST_ENABLED --body true`.
+5. Trigger a manual run before the first puck drop and check `ingest_runs` in the Supabase SQL Editor.
+
+Never run tests, replays or experiments against the production database: pregame freezes are permanent there too.
 
 ## Reading a run
 Each CLI prints progress and diagnostics on stderr and **one JSON summary line on stdout**. Exit code is `1` only for `failed`. The same summary is stored in `ingest_runs.summary`.
