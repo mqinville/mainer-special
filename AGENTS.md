@@ -36,6 +36,8 @@ flowchart LR
   - `ingest:backtest` = freeze today's first pregame shortlist (insert-only) and settle earlier days from OFF/FINAL boxscores.
   - `ingest:slate` = pipeline B: full Eastern slate, prior-day history cutoff, rosters, observed lineups, assets, coaching (from `data/verified_coaching_library.json`), shortlist, hobby briefing (promoted as kind `hobby`).
   - All take `--day` (default `slateDay(now)`) and `--replay <fixture dir>` (offline, frozen clock).
+  - **`docs/INGESTION.md` is the ingest reference**: what each CLI reads and writes, run order (`backtest` needs that day's promoted `pregame` research), timing (snapshot/backtest before puck drop; freezes are permanent), the stdout summary and `ingest_runs`/`source_fetches`, and the scratch-database test recipe. Update it when CLI behavior, flags, tables or schedules change.
+  - GitHub-hosted runners cannot reach a local Supabase; with a local-only database, ingest runs by hand on the machine running Docker.
 - `packages/db` owns the Drizzle schema (`src/schema.ts`), migrations (`drizzle/`), `repo.ts` (validated JSONB documents, promotion, archives, settlements) and `import-legacy.ts` (loads `data/*.json` history, idempotent).
 - `apps/web` reads Postgres through server functions: `/` → `/slate/{Eastern day}`, `/slate/$day` (hobby briefing if stored, else pregame research, plus the latest backtest report), `/observatory` (latest publishable snapshot).
 
@@ -78,6 +80,7 @@ flowchart LR
 | `tests/` | Legacy `unittest` suites, one per module (`test_<module>.py`) |
 | `data/` | Committed legacy snapshots, mostly bot-generated. `pregame_archive/YYYY-MM-DD.json` files are immutable |
 | `sites/staging/` | Dead Sites API handler and D1 migration (kept for reference) |
+| `docs/INGESTION.md` | TS ingest reference: flow, tables, run order, timing, run diagnostics, testing |
 | `docs/HOBBY_GO_LIVE.md` | Legacy go-live runbook and log, newest entries first |
 | `dist/` | Legacy build outputs. **Do not commit it** |
 
@@ -188,6 +191,7 @@ node scripts/test_hobby_sites.mjs
 - Unit tests port the Python cases one to one (`describe("<Topic>")`, names mirroring the Python test names). Fixtures are inline builders; never use `data/*.json` as fixtures. Stubs return `Uint8Array`; unexpected URLs throw.
 - **Golden parity:** `packages/core/test/golden/*.golden.test.ts` run the TS pipelines over `replayContext(fixtureDir(day))` and deep-compare with the Python goldens (after a JSON round-trip). Replay `misses` must stay empty. Documented normalization: hobby `team_asset_audit.form_ok/logos_ok` compared sorted (Python thread-completion order). When you change a ported rule, change the Python too or re-record and explain the difference.
 - DB tests run only when `MAINER_DB_TEST_URL` is set (`describe.skipIf`). Archive rows are immutable, so DB tests use far-past fake days; reset local data with `bunx supabase db reset && bun run db:migrate`.
+- **Never run ingest experiments against the database you keep** (pregame freezes are permanent). Create a scratch database in the local Postgres (`create database mainer_scratch`), point `DATABASE_URL`/`MAINER_DB_TEST_URL` at it, `bun run db:migrate`, run the replay/live CLIs, then drop it. Recipe in `docs/INGESTION.md`.
 - Before a PR: `bun test`, `bunx biome check .`, `bun run typecheck`, and `bun run build` if you touched `apps/web`.
 
 ### Legacy Python
