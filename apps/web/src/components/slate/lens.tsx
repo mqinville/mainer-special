@@ -1,5 +1,5 @@
 import type { MatchupGame } from "@mainer/core/schemas/derived";
-import { Meter, Muted, ResearchSection } from "#/components/research/primitives";
+import { Meter, ResearchSection } from "#/components/research/primitives";
 import { PROTECTED_METRICS, verifiedRate } from "#/lib/research";
 
 function LensPanel({
@@ -12,10 +12,10 @@ function LensPanel({
 	tone: "for" | "against";
 }) {
 	return (
-		<div className="min-w-0 rounded-lg border bg-background/40 p-3">
-			<strong className="text-sm">{code} · 5v5 L5 / L10</strong>
+		<div className="min-w-0 border bg-card p-5">
+			<h3 className="text-lg font-bold tracking-tight">{code} · 5v5 L5 / L10</h3>
 			{!team?.l10 && !team?.l5 ? (
-				<p className="mt-1 text-sm text-amber-300">Complete L5 and L10 5v5 team windows unavailable.</p>
+				<p className="mt-1 text-sm text-warning-foreground">Complete L5 and L10 5v5 team windows unavailable.</p>
 			) : null}
 			{PROTECTED_METRICS.map(([key, label, max]) => (
 				<div key={key} className="mt-3">
@@ -40,11 +40,13 @@ function LensPanel({
 /** Section 6: both teams' 5v5 rates on fixed common scales. */
 export function MatchupLensSection({ game }: { game: MatchupGame }) {
 	return (
-		<ResearchSection id="contextual-matchup-lens" title="Team profile · contextual matchup lens">
-			<Muted>
-				Verified 5v5 L5 and L10 with common visual scales. Higher conceded rates indicate more opponent opportunity.
-			</Muted>
-			<div id="protected-lens" className="mt-2 grid gap-3 md:grid-cols-2">
+		<ResearchSection
+			id="contextual-matchup-lens"
+			size="md"
+			title="Contextual matchup lens"
+			description="Verified 5v5 L5 and L10 with common visual scales. Higher conceded rates indicate more opponent opportunity."
+		>
+			<div id="protected-lens" className="grid gap-4 md:grid-cols-2">
 				<LensPanel team={game.away_team} code={game.game.away} tone="for" />
 				<LensPanel team={game.home_team} code={game.game.home} tone="against" />
 			</div>

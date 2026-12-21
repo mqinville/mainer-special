@@ -176,3 +176,23 @@ export function meterWidth(value: number | null, max: number): number {
 
 export const MONEYPUCK_DATA_URL = "https://moneypuck.com/data.htm";
 export const PLAYER_LOGS_URL = "https://github.com/xtheredshirtx/fanduel-player-data/tree/main/NHL";
+
+/** America/Toronto clock time only, e.g. "7:00 PM". */
+export function easternClock(iso: string): string {
+	const instant = new Date(iso);
+	if (Number.isNaN(instant.getTime())) return "Time unavailable";
+	return instant.toLocaleTimeString("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
+}
+
+/** A calendar label for an Eastern slate day (`YYYY-MM-DD`), independent of the viewer's time zone. */
+export function dayLabel(day: string, options: Intl.DateTimeFormatOptions): string {
+	const [year, month, date] = day.split("-").map(Number);
+	return new Date(Date.UTC(year, month - 1, date, 12)).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
+}
+
+/** W-L-OTL over the given form games, oldest to newest. */
+export function formRecord(items: ReadonlyArray<{ result: "W" | "L" | "OTL" }>): string {
+	const record = { W: 0, L: 0, OTL: 0 };
+	for (const item of items) record[item.result] += 1;
+	return `${record.W}-${record.L}-${record.OTL}`;
+}

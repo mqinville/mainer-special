@@ -1,13 +1,13 @@
 import type { BacktestReport, SettlementStatus } from "@mainer/core/schemas/derived";
-import { Disclosure, Muted, ResearchSection, Warn } from "#/components/research/primitives";
+import { Disclosure, Muted, ResearchSection, StatTile, Warn } from "#/components/research/primitives";
 import { Badge } from "#/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#/components/ui/table";
 import { isNum, marketLabel, percent } from "#/lib/research";
 import { cn } from "#/lib/utils";
 
 const STATUS_STYLES: Record<SettlementStatus, string> = {
-	hit: "text-emerald-300",
-	miss: "text-rose-300",
+	hit: "text-positive-foreground",
+	miss: "text-negative-foreground",
 	pending: "text-muted-foreground",
 	unverified: "text-muted-foreground",
 };
@@ -22,8 +22,13 @@ export function ValidationSection({ report, error }: { report: BacktestReport | 
 	return (
 		<ResearchSection
 			id="section-validation"
-			title="Prospective screening audit"
-			aside={<Badge variant="secondary">Historical outcomes only</Badge>}
+			title="Track record"
+			description="Prospective screening audit: frozen pregame shortlists checked against verified final games."
+			aside={
+				<Badge variant="secondary" className="px-2.5 py-1">
+					Historical outcomes only
+				</Badge>
+			}
 		>
 			<div id="validation">
 				{error ? <Warn>{error}</Warn> : null}
@@ -57,12 +62,11 @@ function ValidationBody({ report }: { report: BacktestReport }) {
 				Frozen pregame selections are compared with independently verified final-game records. No odds, calibrated
 				probabilities or profitability claims. Audit through {report.through_date}.
 			</Muted>
-			<div className="my-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+			<div className="my-3 grid grid-cols-2 gap-2.5 md:grid-cols-4">
 				{grid.map(([label, value]) => (
-					<div key={label} className="rounded-lg border bg-background/40 p-2.5">
-						<div className="text-lg font-bold tabular-nums">{value}</div>
-						<div className="text-xs text-muted-foreground">{label}</div>
-					</div>
+					<StatTile key={label} label={label} className="bg-card">
+						{value}
+					</StatTile>
 				))}
 			</div>
 			<Disclosure summary="Method and market breakdown">

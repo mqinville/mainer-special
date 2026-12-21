@@ -26,31 +26,51 @@
   --radius: 0.625rem;
 }
 
-/* Default theme: <html class="dark">. Slate-blue tint keeps the legacy screen's character. */
+/*
+ * Default theme: <html class="dark">. Warm near-black ground, one yellow accent,
+ * square corners (the "slate redesign" canvas).
+ */
 .dark {
-  --background: oklch(0.17 0.02 250);
-  --foreground: oklch(0.96 0.01 240);
-  --card: oklch(0.21 0.025 250);
-  --card-foreground: oklch(0.96 0.01 240);
-  --popover: oklch(0.21 0.025 250);
-  --popover-foreground: oklch(0.96 0.01 240);
-  --primary: oklch(0.96 0.01 240);
-  --primary-foreground: oklch(0.21 0.025 250);
-  --secondary: oklch(0.28 0.03 250);
-  --secondary-foreground: oklch(0.96 0.01 240);
-  --muted: oklch(0.28 0.03 250);
-  --muted-foreground: oklch(0.76 0.03 245);
-  --accent: oklch(0.3 0.035 250);
-  --accent-foreground: oklch(0.96 0.01 240);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.33 0.03 250);
-  --input: oklch(0.33 0.03 250);
-  --ring: oklch(0.7 0.1 240);
+  --background: #121110;
+  --foreground: #edeae3;
+  --card: #1b1a18;
+  --card-foreground: #edeae3;
+  --popover: #1b1a18;
+  --popover-foreground: #edeae3;
+  --primary: #edeae3;
+  --primary-foreground: #121110;
+  --secondary: #26241f;
+  --secondary-foreground: #edeae3;
+  --muted: #23211e;
+  --muted-foreground: #a19d93;
+  --accent: #3a3733;
+  --accent-foreground: #edeae3;
+  --destructive: #7f2a2a;
+  --destructive-foreground: #f4a4a4;
+  --border: #2e2c28;
+  --input: #2e2c28;
+  --ring: #ffe100;
+  --radius: 0rem;
+  /* Secondary text, between foreground and muted-foreground. */
+  --soft-foreground: #cfcac0;
+  /* Hairline rules inside a section (table rows, card dividers). */
+  --rule: #26241f;
+  --brand: #ffe100;
+  --brand-foreground: #121110;
+  /* Tones: wins / rising, losses / declining, overtime / mixed, a single pressure signal. */
+  --positive: #1e3a2a;
+  --positive-foreground: #8fe3ae;
+  --negative: #3d1f1f;
+  --negative-foreground: #f4a4a4;
+  --caution: #3b3020;
+  --caution-foreground: #f0cb85;
+  --info: #1f2a44;
+  --info-foreground: #a9c1f5;
+  --warning-foreground: #e9cf9c;
 }
 
 @theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -70,8 +90,21 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-rule: var(--rule);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-positive: var(--positive);
+  --color-positive-foreground: var(--positive-foreground);
+  --color-negative: var(--negative);
+  --color-negative-foreground: var(--negative-foreground);
+  --color-caution: var(--caution);
+  --color-caution-foreground: var(--caution-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-warning-foreground: var(--warning-foreground);
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: max(0px, calc(var(--radius) - 2px));
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
@@ -82,5 +115,11 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  a {
+    @apply text-brand;
+  }
+  a:hover {
+    color: #fff27a;
   }
 }

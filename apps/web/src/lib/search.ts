@@ -6,6 +6,10 @@ const marketFilter = z.enum(MARKET_FILTERS).catch("all");
 const minimum = z.coerce.number().int().min(6).max(10).catch(6);
 const window = z.enum(["l5", "l10"]);
 
+/** Sections of the matchup view (shown when `game` is set). */
+export const MATCHUP_TABS = ["overview", "players", "lineups", "stats", "sources"] as const;
+export type MatchupTab = (typeof MATCHUP_TABS)[number];
+
 /**
  * NHL game ids are digits. Kept numeric so the router writes `game=2026020528`
  * (it JSON-quotes digit-only strings); compare with `String(game)`.
@@ -31,6 +35,9 @@ export const slateSearchSchema = z.object({
 	sort: z.enum(["l10", "l5", "name"]).catch("l10").default("l10"),
 	q: text.default(""),
 	all: z.boolean().catch(false).default(false),
+	tab: z.enum(MATCHUP_TABS).catch("overview").default("overview"),
+	/** Window of the 5v5 comparison bars on the matchup overview. */
+	lens: window.catch("l10").default("l10"),
 });
 export type SlateSearch = z.infer<typeof slateSearchSchema>;
 
@@ -44,6 +51,8 @@ export const SLATE_SEARCH_DEFAULTS = {
 	sort: "l10",
 	q: "",
 	all: false,
+	tab: "overview",
+	lens: "l10",
 } as const satisfies Omit<SlateSearch, "game">;
 
 export const observatorySearchSchema = z.object({

@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Link, Outlet, Scripts, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 
@@ -15,34 +15,63 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			{ title: "Mainer Special | NHL research" },
 			{ name: "color-scheme", content: "dark" },
 		],
-		links: [{ rel: "stylesheet", href: appCss }],
+		links: [
+			{ rel: "preconnect", href: "https://fonts.googleapis.com" },
+			{ rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+			{
+				rel: "stylesheet",
+				href: "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap",
+			},
+			{ rel: "stylesheet", href: appCss },
+		],
 	}),
 	shellComponent: RootDocument,
 	component: RootLayout,
 });
 
-const NAV_LINK =
-	"rounded-md px-2 py-1 text-muted-foreground hover:text-foreground data-[status=active]:text-foreground data-[status=active]:underline underline-offset-4";
+const NAV_ANCHOR = "px-3 py-2.5 text-sm font-medium text-muted-foreground no-underline hover:text-foreground";
+const NAV_LINK = `${NAV_ANCHOR} data-[status=active]:font-semibold data-[status=active]:text-foreground`;
+
+/** Header links follow the slate day being viewed; elsewhere they lead to today's slate. */
+function PrimaryNav() {
+	const { day } = useParams({ strict: false });
+	const slate = day ? ({ to: "/slate/$day", params: { day } } as const) : ({ to: "/" } as const);
+	return (
+		<nav aria-label="Primary" className="flex flex-1 flex-wrap gap-1">
+			<Link {...slate} search={{}} className={NAV_LINK} activeOptions={{ includeSearch: false }}>
+				Slate
+			</Link>
+			<Link {...slate} search={{}} hash="section-shortlist" className={NAV_ANCHOR}>
+				Player leads
+			</Link>
+			<Link {...slate} search={{}} hash="section-validation" className={NAV_ANCHOR}>
+				Track record
+			</Link>
+			<Link to="/observatory" className={NAV_LINK}>
+				Data Observatory
+			</Link>
+		</nav>
+	);
+}
 
 function RootLayout() {
 	return (
 		<>
-			<header className="border-b bg-card/60">
-				<div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-5 py-3">
-					<Link to="/" className="text-lg font-bold">
-						Mainer Special <span className="text-sky-400">/ Research</span>
+			<header className="border-b border-rule">
+				<div className="mx-auto flex min-h-16 max-w-[1240px] flex-wrap items-center gap-x-8 gap-y-2 px-4 sm:px-8">
+					<Link to="/" className="flex items-center gap-2.5 text-foreground no-underline hover:text-foreground">
+						<span
+							aria-hidden="true"
+							className="inline-flex size-8 items-center justify-center bg-brand text-[15px] font-extrabold tracking-tight text-brand-foreground italic"
+						>
+							MS
+						</span>
+						<span className="text-lg font-bold tracking-tight">Mainer Special</span>
 					</Link>
-					<nav aria-label="Primary" className="flex gap-2 text-sm">
-						<Link to="/" className={NAV_LINK} activeOptions={{ exact: true }}>
-							Today's slate
-						</Link>
-						<Link to="/observatory" className={NAV_LINK}>
-							Data Observatory
-						</Link>
-					</nav>
+					<PrimaryNav />
 				</div>
 			</header>
-			<main className="mx-auto max-w-[1360px] px-5 py-4">
+			<main className="mx-auto max-w-[1240px] px-4 pt-6 pb-16 sm:px-8">
 				<Outlet />
 			</main>
 		</>

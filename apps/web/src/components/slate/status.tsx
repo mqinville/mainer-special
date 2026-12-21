@@ -3,11 +3,15 @@ import { CircleAlert, Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import type { SlateDocument } from "#/lib/documents";
+import { dayLabel, easternClock } from "#/lib/research";
+import { cn } from "#/lib/utils";
 
 export const HOBBY_BANNER =
 	"HOBBY BRIEFING · Official NHL schedule and only source-backed statistics. Some player, 5v5 and PP/PK research may be incomplete. Missing figures are not zeros or predictions.";
 export const REVIEW_ONLY_BANNER =
 	"UNPUBLISHED SOURCE-COVERAGE REVIEW · Not a verified daily briefing. Matchups are official; player opportunities, form, 5v5 metrics, lineup units and coaching systems remain unavailable unless independently sourced. Never publish or use for bet decisions.";
+
+const WARN_ALERT = "border-0 bg-caution text-caution-foreground";
 
 function StatusAlert({
 	tone,
@@ -22,26 +26,13 @@ function StatusAlert({
 }) {
 	const Icon = tone === "warn" ? TriangleAlert : Info;
 	return (
-		<Alert
-			id={id}
-			role="status"
-			aria-live="polite"
-			className={tone === "warn" ? "border-amber-800 bg-amber-950/40 text-amber-200" : "bg-card"}
-		>
+		<Alert id={id} role="status" aria-live="polite" className={tone === "warn" ? WARN_ALERT : "border-0 bg-card"}>
 			<Icon aria-hidden="true" />
-			{title ? <AlertTitle>{title}</AlertTitle> : null}
-			<AlertDescription className={tone === "warn" ? "text-amber-200/90" : undefined}>{children}</AlertDescription>
+			{title ? <AlertTitle className="font-semibold">{title}</AlertTitle> : null}
+			<AlertDescription className={tone === "warn" ? "text-caution-foreground/90" : undefined}>
+				{children}
+			</AlertDescription>
 		</Alert>
-	);
-}
-
-/** Header line: slate date, history cutoff and collection timestamp. */
-export function SlateMeta({ feed }: { feed: MatchupFeed }) {
-	return (
-		<p className="text-sm text-muted-foreground">
-			Eastern slate {feed.slate_date_eastern} • Source through{" "}
-			{feed.historical_games_through || feed.data_snapshot_as_of} • Data collection {feed.generated_at_utc}
-		</p>
 	);
 }
 
@@ -90,9 +81,51 @@ function partialWarnings(feed: MatchupFeed): string[] {
 	return warnings;
 }
 
+function documentDayMismatch(document: SlateDocument, day: string): { mismatch: boolean; envelope: boolean } {
+	const envelope = document.hobby !== null && document.hobby.slate_date_eastern !== document.feed.slate_date_eastern;
+	return { mismatch: document.feed.slate_date_eastern !== day || envelope, envelope };
+}
+
 /**
- * Section 1: snapshot and feed status, stale-day, review-only / hobby and
- * partial-coverage banners.
+ * Banners that stay on screen above the slate and every matchup tab: research
+ * for another date and the unpublished review-only warning.
+ */
+export function CriticalNotices({ document, day }: { document: SlateDocument; day: string }) {
+	const { feed, hobby } = document;
+	const { mismatch, envelope } = documentDayMismatch(document, day);
+	const reviewOnly = feed.review_only === true;
+	if (!mismatch && !reviewOnly) return null;
+	return (
+		<div className="grid gap-2">
+			{mismatch ? (
+				<StatusAlert tone="warn" title="Date-mismatched research">
+					The stored document covers {feed.slate_date_eastern}
+					{envelope ? ` (envelope ${hobby?.slate_date_eastern})` : ""}, not the requested Eastern date {day}. Do not
+					treat it as research for {day}.
+				</StatusAlert>
+			) : null}
+			{reviewOnly ? (
+				<StatusAlert tone="warn" id="review-only-warning">
+					{REVIEW_ONLY_BANNER}
+				</StatusAlert>
+			) : null}
+		</div>
+	);
+}
+
+/** Whether the status pill should flag the document (past slate, partial sources, banners). */
+export function needsAttention(document: SlateDocument, day: string, today: string): boolean {
+	return (
+		day !== today ||
+		partialWarnings(document.feed).length > 0 ||
+		document.feed.review_only === true ||
+		documentDayMismatch(document, day).mismatch
+	);
+}
+
+/**
+ * Feed status, stale-day and hobby banners, research coverage and partial-source
+ * warnings: the details behind the status pill (and the matchup Sources tab).
  */
 export function SlateStatus({ document, day, today }: { document: SlateDocument; day: string; today: string }) {
 	const { feed, hobby } = document;
@@ -104,36 +137,24 @@ export function SlateStatus({ document, day, today }: { document: SlateDocument;
 				.map((player) => `${player.team}:${player.source_player_id}`),
 		),
 	).size;
-	const documentDay = feed.slate_date_eastern;
-	const envelopeMismatch = hobby !== null && hobby.slate_date_eastern !== documentDay;
 	const warnings = partialWarnings(feed);
-	const banner = feed.review_only === true ? REVIEW_ONLY_BANNER : feed.hobby_release === true ? HOBBY_BANNER : null;
 	return (
 		<div className="grid gap-2">
 			<StatusAlert tone="info" id="feed-status">
-				{document.kind === "hobby" ? "Hobby research" : "Pregame research"} loaded for {documentDay} ET · Generated{" "}
-				{hobby?.generated_at_utc ?? feed.generated_at_utc}.
+				{document.kind === "hobby" ? "Hobby research" : "Pregame research"} loaded for {feed.slate_date_eastern} ET ·
+				Generated {hobby?.generated_at_utc ?? feed.generated_at_utc}.
 			</StatusAlert>
-			{documentDay !== day || envelopeMismatch ? (
-				<StatusAlert tone="warn" title="Date-mismatched research">
-					The stored document covers {documentDay}
-					{envelopeMismatch ? ` (envelope ${hobby?.slate_date_eastern})` : ""}, not the requested Eastern date {day}. Do
-					not treat it as research for {day}.
-				</StatusAlert>
-			) : null}
 			{day !== today ? (
 				<StatusAlert tone="warn" title="Not today's slate">
 					This is the stored research for {day} ET; today's Eastern slate is {today}. It is historical; do not treat it
 					as today's analysis.
 				</StatusAlert>
 			) : null}
-			{banner ? (
-				<StatusAlert tone="warn" id="review-only-warning">
-					{banner}
-				</StatusAlert>
+			{feed.review_only !== true && feed.hobby_release === true ? (
+				<StatusAlert tone="warn">{HOBBY_BANNER}</StatusAlert>
 			) : null}
-			<div id="intro" className="rounded-lg border bg-card px-4 py-2.5 text-sm">
-				<strong>Snapshot overview</strong>
+			<div id="intro" className="bg-card px-4 py-2.5 text-sm">
+				<strong className="font-semibold">Snapshot overview</strong>
 				<span className="ml-3 text-xs text-muted-foreground">
 					{feed.games_upcoming} games · {screened} screened players · Source through {sourceThrough}
 				</span>
@@ -148,10 +169,10 @@ export function SlateStatus({ document, day, today }: { document: SlateDocument;
 				</StatusAlert>
 			) : null}
 			{warnings.length ? (
-				<Alert role="status" className="border-amber-800 bg-amber-950/40 text-amber-200">
+				<Alert role="status" className={WARN_ALERT}>
 					<CircleAlert aria-hidden="true" />
-					<AlertTitle>Partial or unavailable sources</AlertTitle>
-					<AlertDescription className="text-amber-200/90">
+					<AlertTitle className="font-semibold">Partial or unavailable sources</AlertTitle>
+					<AlertDescription className="text-caution-foreground/90">
 						<ul className="list-disc pl-4">
 							{warnings.map((warning) => (
 								<li key={warning}>{warning}</li>
@@ -161,5 +182,36 @@ export function SlateStatus({ document, day, today }: { document: SlateDocument;
 				</Alert>
 			) : null}
 		</div>
+	);
+}
+
+/**
+ * One-line status with the full details on click (a native disclosure, so the
+ * details stay in the server-rendered page).
+ */
+export function StatusPill({ document, day, today }: { document: SlateDocument; day: string; today: string }) {
+	const { feed, hobby } = document;
+	const generated = hobby?.generated_at_utc ?? feed.generated_at_utc;
+	const through = feed.historical_games_through || feed.data_snapshot_as_of;
+	const attention = needsAttention(document, day, today);
+	const partial = partialWarnings(feed).length > 0;
+	return (
+		<details className="group w-full open:basis-full sm:w-auto">
+			<summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-[13px] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+				<span
+					aria-hidden="true"
+					className={cn("size-2 rounded-full", attention ? "bg-caution-foreground" : "bg-positive-foreground")}
+				/>
+				<span>
+					Updated {easternClock(generated)} · stats through {dayLabel(through, { month: "short", day: "numeric" })}
+					{partial ? " · some sources partial" : day !== today ? " · past slate" : ""}
+				</span>
+				<Info aria-hidden="true" className="size-4 shrink-0" />
+				<span className="sr-only">Show research status details</span>
+			</summary>
+			<div className="mt-3">
+				<SlateStatus document={document} day={day} today={today} />
+			</div>
+		</details>
 	);
 }
