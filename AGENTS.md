@@ -37,7 +37,7 @@ flowchart LR
   - `ingest:slate` = pipeline B: full Eastern slate, prior-day history cutoff, rosters, observed lineups, assets, coaching (from `data/verified_coaching_library.json`), shortlist, hobby briefing (promoted as kind `hobby`).
   - All take `--day` (default `slateDay(now)`) and `--replay <fixture dir>` (offline, frozen clock).
   - **`docs/INGESTION.md` is the ingest reference**: what each CLI reads and writes, run order (`backtest` needs that day's promoted `pregame` research), timing (snapshot/backtest before puck drop; freezes are permanent), the stdout summary and `ingest_runs`/`source_fetches`, and the scratch-database test recipe. Update it when CLI behavior, flags, tables or schedules change.
-  - GitHub-hosted runners cannot reach a local Supabase; with a local-only database, ingest runs by hand on the machine running Docker.
+  - Production ingest runs on GitHub-hosted runners against Supabase cloud (session pooler URL in the `DATABASE_URL` secret). The local Supabase is for development and tests only; the production URL lives in a git-ignored `.env.cloud`, never in `.env` or a commit.
 - `packages/db` owns the Drizzle schema (`src/schema.ts`), migrations (`drizzle/`), `repo.ts` (validated JSONB documents, promotion, archives, settlements) and `import-legacy.ts` (loads `data/*.json` history, idempotent).
 - `apps/web` reads Postgres through server functions: `/` → `/slate/{Eastern day}`, `/slate/$day` (hobby briefing if stored, else pregame research, plus the latest backtest report), `/observatory` (latest publishable snapshot).
 
@@ -178,7 +178,7 @@ node scripts/test_hobby_sites.mjs
 - Python: CI uses **3.11** (`setup-python 3.11`) and Node **22** for the `.mjs`/`.cjs` tests.
 - Live runs need internet access to `api-web.nhle.com`, `assets.nhle.com`, MoneyPuck, the GitHub contents API and daily.hockey. Unit tests must stay offline.
 - Secrets and variables:
-  - TS: secret `DATABASE_URL`; repo variable `MAINER_TS_INGEST_ENABLED`; optional `GITHUB_TOKEN` (CI uses the built-in token). Local values in `.env` (see `.env.example`).
+  - TS: secret `DATABASE_URL` (Supabase cloud session pooler); repo variable `MAINER_TS_INGEST_ENABLED`; optional `GITHUB_TOKEN` (CI uses the built-in token). Local values in `.env` (see `.env.example`); the production URL only in git-ignored `.env.cloud`.
   - Legacy: secrets `MAINER_SITES_BYPASS_TOKEN`, `MAINER_SITES_WRITE_TOKEN`; variables `MAINER_ALLOWED_SITE_HOST`, `MAINER_HOBBY_AUTOPUBLISH` (Sites delivery is dead).
   - Never print or commit tokens or `.env` files.
 
