@@ -158,7 +158,7 @@ export const teamGame5v5 = pgTable(
 	"team_game_5v5",
 	{
 		team: char("team", { length: 3 }).notNull(),
-		gameId: text("game_id").notNull(),
+		gameId: bigint("game_id", { mode: "number" }).notNull(),
 		gameDate: day("game_date").notNull(),
 		season: text("season"),
 		iceTimeSeconds: doublePrecision("ice_time_seconds").notNull(),
@@ -190,7 +190,10 @@ export const teamBoxscoreGames = pgTable("team_boxscore_games", {
 	sourceFetchId: bigint("source_fetch_id", { mode: "number" }).references(() => sourceFetches.id),
 }).enableRLS();
 
-/** Per-skater boxscore usage (all-situations TOI/shifts/shots), keyed by official NHL player ID. */
+/**
+ * Per-player boxscore usage (all-situations TOI/shifts/shots), keyed by official NHL player ID.
+ * Position is F, D or G; the boxscore has no shifts/shots/blocks/goals for goalies, so those stay null.
+ */
 export const playerBoxscoreUsage = pgTable(
 	"player_boxscore_usage",
 	{
@@ -214,8 +217,8 @@ export const playerBoxscoreUsage = pgTable(
 export const playerSituationalToi = pgTable(
 	"player_situational_toi",
 	{
-		gameId: text("game_id").notNull(),
-		nhlPlayerId: text("nhl_player_id").notNull(),
+		gameId: bigint("game_id", { mode: "number" }).notNull(),
+		nhlPlayerId: bigint("nhl_player_id", { mode: "number" }).notNull(),
 		team: text("team").notNull(),
 		situation: text("situation").notNull(),
 		seconds: doublePrecision("seconds").notNull(),
@@ -223,6 +226,17 @@ export const playerSituationalToi = pgTable(
 	},
 	(t) => [primaryKey({ columns: [t.gameId, t.nhlPlayerId, t.situation] })],
 ).enableRLS();
+
+/**
+ * Game-log provider ID → official NHL player ID, derived from boxscore matches
+ * (`@mainer/core/player-identity`). A provider ID without a row is unmapped.
+ */
+export const playerIdentity = pgTable("player_identity", {
+	sourcePlayerId: text("source_player_id").primaryKey(),
+	nhlPlayerId: bigint("nhl_player_id", { mode: "number" }).notNull().unique(),
+	/** Boxscore games in which the two IDs matched. */
+	matchedGames: integer("matched_games").notNull(),
+}).enableRLS();
 
 /** Official current roster + reconciled previous-game skaters, as observed for a slate day. */
 export const rosters = pgTable(
@@ -378,7 +392,7 @@ export const pregameCandidates = pgTable(
 			.notNull()
 			.references(() => pregameArchive.slateDay),
 		ordinal: smallint("ordinal").notNull(),
-		gameId: text("game_id").notNull(),
+		gameId: bigint("game_id", { mode: "number" }).notNull(),
 		startUtc: tstz("start_utc").notNull(),
 		team: text("team").notNull(),
 		awayTeam: text("away_team").notNull(),
@@ -416,7 +430,7 @@ export const settlements = pgTable(
 
 /** NHL games verified as OFF/FINAL; reusable forever (legacy verified_final_game_ids). */
 export const verifiedFinalGames = pgTable("verified_final_games", {
-	gameId: text("game_id").primaryKey(),
+	gameId: bigint("game_id", { mode: "number" }).primaryKey(),
 	state: text("state").notNull(),
 	verifiedAt: tstz("verified_at").notNull(),
 }).enableRLS();

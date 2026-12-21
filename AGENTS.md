@@ -84,7 +84,7 @@ bun run typecheck
 - **No lookahead.** History is cut at the prior day (slate day excluded); player L10/L5 need exactly 10/5 real appearances, team windows that many distinct (date, game id) records, else `null`.
 - **Time.** Timestamps are timezone-aware UTC (naive rejected, trailing `Z` accepted). Slate days are America/Toronto dates. Never compute a slate day in UTC. **One slate-day function:** `slateDay()` in `packages/core/src/time.ts`; use `priorDay`, `seasonStartYear`, `utcIso`, `easternIso` from the same module.
 - **Determinism.** Sort explicitly (date, id, name).
-- **Naming.** Team codes are 3-letter codes through `canonical()` (aliases `TB→TBL`, `SJ→SJS`, `LA→LAK`, `ANH→ANA`, `UTAH→UTA`). Player joins use the NHL `playerId`; the provider's `source_player_id` is **not** an NHL ID.
+- **Naming.** Team codes are 3-letter codes through `canonical()` (aliases `TB→TBL`, `SJ→SJS`, `LA→LAK`, `ANH→ANA`, `UTAH→UTA`). Player joins use the NHL `playerId`; the provider's `source_player_id` is **not** an NHL ID (`player_identity` maps the ones that match unambiguously; the rest have no row, never a guess). Game ids are `bigint` in every table and text in the JSON documents.
 - **Attribution.** Keep the MoneyPuck credit and non-commercial notice visible.
 - **Python numeric semantics:** use `pyRound`/`pyFixed`/`pySignedFixed`/`pyG`/`pyMean`/`sortBy` from `packages/core/src/py.ts`, never `Math.round`/`toFixed` directly in domain logic (the goldens round half-even on the exact binary value; `statistics.mean` is exact).
 - **Data keys stay snake_case** (identical to the legacy JSON) so goldens compare 1:1 and `legacy-data/` imports without mapping; functions are camelCase. Types come from Zod (`z.infer`) in `packages/core/src/schemas/`.

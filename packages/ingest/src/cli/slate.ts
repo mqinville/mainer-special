@@ -19,6 +19,7 @@ import {
 	persistGames,
 	persistLineups,
 	persistRosters,
+	refreshPlayerIdentity,
 } from "../persist.ts";
 import { cliSetup, executeRun, promotionOutcome, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
@@ -83,6 +84,7 @@ async function slateRun(run: RunHandle, day: string, coachingLibrary: CoachingLi
 	}
 	summary.boxscores = await persistCapturedBoxscores(db, ingest.recorder, ids);
 	summary.situational_rows = await persistCapturedSituational(db, ingest.recorder, ids);
+	summary.player_identity = await refreshPlayerIdentity(db, log);
 
 	const promotion = await promotionOutcome(() => saveHobbyBriefing(db, runId, briefing), log);
 	summary.briefing_promoted = promotion.promoted;

@@ -17,6 +17,7 @@ import {
 	persistCapturedSituational,
 	persistGames,
 	persistSnapshotRecords,
+	refreshPlayerIdentity,
 } from "../persist.ts";
 import { cliSetup, executeRun, promotionOutcome, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
@@ -92,6 +93,7 @@ async function snapshotRun(run: RunHandle, opts: { season: string; asOf: string;
 	}
 	summary.boxscores = await persistCapturedBoxscores(db, ingest.recorder, ids);
 	summary.situational_rows = await persistCapturedSituational(db, ingest.recorder, ids);
+	summary.player_identity = await refreshPlayerIdentity(db, log);
 	return { status: promotion.promoted ? "succeeded" : "partial" };
 }
 

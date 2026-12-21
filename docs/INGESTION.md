@@ -25,13 +25,26 @@ There are three CLIs in `packages/ingest/src/cli/`. Each one opens one `ingest_r
 
 |Command|Reads|Writes|
 |---|---|---|
-|`bun run ingest:snapshot`|GitHub CSV listings + skater/goalie CSVs, MoneyPuck team and skater CSVs, NHL score/schedule/boxscores|`collector_snapshots`, `audit_reports`, `matchup_research` (mode `pregame`, promoted to `research_current` kind `pregame`), `skater_game_logs`, `goalie_game_logs`, `team_game_5v5`, `games`, `team_boxscore_games`, `player_boxscore_usage`, `player_situational_toi`|
-|`bun run ingest:backtest`|today's promoted `pregame` research and its collector snapshot from the DB; NHL boxscores for earlier archived games|`pregame_archive` + `pregame_candidates` (insert-only, first freeze wins), `settlements`, `backtest_reports`, `verified_final_games`, boxscore tables|
-|`bun run ingest:slate`|same sources as snapshot (history cut at the prior day), NHL rosters, daily.hockey lines, NHL logos, the coaching library file|`coaching_reviews`, `collector_snapshots`, `matchup_research` (mode `full_slate`, not promoted), `games`, `rosters`, `lineup_observations`, boxscore and situational tables, `hobby_briefings` (promoted to `research_current` kind `hobby`)|
+|`bun run ingest:snapshot`|GitHub CSV listings + skater/goalie CSVs, MoneyPuck team and skater CSVs, NHL score/schedule/boxscores|`collector_snapshots`, `audit_reports`, `matchup_research` (mode `pregame`, promoted to `research_current` kind `pregame`), `skater_game_logs`, `goalie_game_logs`, `team_game_5v5`, `games`, `team_boxscore_games`, `player_boxscore_usage`, `player_situational_toi`, `player_identity`|
+|`bun run ingest:backtest`|today's promoted `pregame` research and its collector snapshot from the DB; NHL boxscores for earlier archived games|`pregame_archive` + `pregame_candidates` (insert-only, first freeze wins), `settlements`, `backtest_reports`, `verified_final_games`, boxscore tables, `player_identity`|
+|`bun run ingest:slate`|same sources as snapshot (history cut at the prior day), NHL rosters, daily.hockey lines, NHL logos, the coaching library file|`coaching_reviews`, `collector_snapshots`, `matchup_research` (mode `full_slate`, not promoted), `games`, `rosters`, `lineup_observations`, boxscore and situational tables, `player_identity`, `hobby_briefings` (promoted to `research_current` kind `hobby`)|
 
 Every run also writes:
 - `ingest_runs`: kind, slate day, `offline` (replay), args, the summary JSON, final status (`running` → `succeeded` | `partial` | `failed`) and the error text.
 - `source_fetches`: one row per URL fetched (status, HTTP code, sha256, bytes, release/latest game date). It is written on failure too.
+
+### Game and player ids
+- Every `game_id` (and `games.id`) is a `bigint`, and so is every `nhl_player_id`, so the per-game tables join without casts. The JSON documents keep game ids as text; a value that is not a number is refused on write.
+- `player_identity` maps the game-log provider's `source_player_id` to the NHL player id. Each run rebuilds it from every stored game log and boxscore, so it needs `ingest:snapshot` (the only writer of the game logs) to have run first.
+  - NHL boxscores shorten given names (`Z. Werenski`), so a match is first initial + full surname, same team and date, same position group (forward, defense, goalie), one-to-one.
+  - Teammates with the same initial and surname, and ids whose games point at different players, stay unmapped. An unmapped player has **no row**: use a `left join` and treat a missing `nhl_player_id` as unavailable.
+- `player_boxscore_usage` includes goalies who played (`position` `G`); the boxscore has no shifts, shots, blocks or goals for them, so those are `null`.
+
+```sql
+-- provider skaters without an NHL id
+select distinct l.source_player_id, l.player from skater_game_logs l
+left join player_identity i using (source_player_id) where i.nhl_player_id is null;
+```
 
 ### Ordering and dependencies
 - `ingest:backtest` needs a promoted `pregame` research row for the same day. Run `ingest:snapshot` first, or it fails with `No promoted pregame research stored for <day>; run ingest:snapshot first`.
@@ -82,6 +95,7 @@ Each CLI prints progress and diagnostics on stderr and **one JSON summary line o
 |`games_upcoming`, `research_promoted`|pregame research for the day|
 |`new_archive`, `resolved`, `pending`, `unverified`|backtest freeze and settlement|
 |`briefing_promoted`, `quality`, `lineup_teams_missing`|hobby briefing coverage|
+|`player_identity`|`mapped`; `unmatched` (played in a stored boxscore but no unambiguous match, names on stderr); `without_boxscore` (none of their games has a stored boxscore yet)|
 |`fetches`, `replay_misses`|URLs fetched; under `--replay`, URLs the fixture did not record (must be `0`)|
 
 ```sql
