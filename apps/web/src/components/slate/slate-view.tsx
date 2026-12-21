@@ -1,111 +1,40 @@
-import type { Market } from "@mainer/core/schemas/derived";
-import { CalendarX2, TriangleAlert } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
 import { DataDisclaimer } from "#/components/research/disclaimer";
-import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
-import { Label } from "#/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
-import type { SlatePageData } from "#/lib/documents";
+import { easternClock } from "#/lib/research";
 import type { SlateSearch } from "#/lib/search";
-import { InterpretationSection } from "./interpretation";
-import { MatchupLensSection } from "./lens";
-import { LineupsSection } from "./lineups";
-import { SelectedMatchupSection } from "./matchup-form";
-import { SlateOverview } from "./overview";
-import { PlayerIntelSection } from "./player-intel";
-import { PressureSection } from "./pressure";
+import { DateStrip } from "./date-strip";
+import { anchorDayLink } from "./day-link";
+import { DayHeading, type DayPageViewProps, dayTitle, NoResearch } from "./day-page";
+import { MatchupView } from "./matchup-view";
+import { leadCounts, SlateOverview } from "./overview";
 import { SlateProvenance } from "./provenance";
-import { ShortlistSection } from "./shortlist";
-import { SlateMeta, SlateStatus } from "./status";
-import { ValidationSection } from "./validation";
+import { CriticalNotices, StatusPill } from "./status";
 
-export type DayLinkComponent = ComponentType<{ day: string; children: ReactNode }>;
+export type { DayLinkComponent } from "./day-link";
 
-/** Router-free fallback so the view renders standalone (tests, static render). */
-function AnchorDayLink({ day, children }: { day: string; children: ReactNode }) {
-	return (
-		<a href={`/slate/${day}`} className="text-sky-300 underline underline-offset-2">
-			{children}
-		</a>
-	);
-}
+const SlateDayLink = anchorDayLink("slate");
 
-export const NO_RESEARCH_MESSAGE = "No research stored for this Eastern date";
-
-function DayLinks({ days, DayLink }: { days: string[]; DayLink: DayLinkComponent }) {
-	if (!days.length)
-		return <p className="text-sm text-muted-foreground">No research is stored for any Eastern date yet.</p>;
-	return (
-		<nav aria-label="Eastern dates with stored research" className="mt-2">
-			<ul className="flex flex-wrap gap-2 text-sm">
-				{days.map((day) => (
-					<li key={day}>
-						<DayLink day={day}>{day}</DayLink>
-					</li>
-				))}
-			</ul>
-		</nav>
-	);
-}
-
-export interface SlateViewProps {
-	data: SlatePageData;
+export interface SlateViewProps extends DayPageViewProps {
 	search: SlateSearch;
 	/** Merge a search-param patch into the URL. */
-	onSearch: (patch: Partial<SlateSearch>, options?: { replace?: boolean; hash?: string }) => void;
-	onDay: (day: string) => void;
-	DayLink?: DayLinkComponent;
+	onSearch: (
+		patch: Partial<SlateSearch>,
+		options?: { replace?: boolean; hash?: string; resetScroll?: boolean },
+	) => void;
 }
 
-export function SlateView({ data, search, onSearch, onDay, DayLink = AnchorDayLink }: SlateViewProps) {
+/** The slate page: date strip and game cards or, with `?game=`, that game's tabbed matchup view. */
+export function SlateView({ data, search, onSearch, onDay, DayLink = SlateDayLink }: SlateViewProps) {
 	const { document, day } = data;
-	const dayPicker = (
-		<div className="flex items-center gap-2">
-			<Label htmlFor="slate-day" className="text-xs text-muted-foreground">
-				Eastern date
-			</Label>
-			<Select value={day} onValueChange={onDay}>
-				<SelectTrigger id="slate-day" size="sm">
-					<SelectValue>{day}</SelectValue>
-				</SelectTrigger>
-				<SelectContent>
-					{(data.availableDays.includes(day) ? data.availableDays : [day, ...data.availableDays]).map((option) => (
-						<SelectItem key={option} value={option}>
-							{option}
-							{option === data.today ? " (today)" : ""}
-						</SelectItem>
-					))}
-				</SelectContent>
-			</Select>
-		</div>
+	const dateStrip = (
+		<DateStrip day={day} today={data.today} availableDays={data.availableDays} onDay={onDay} DayLink={DayLink} />
 	);
 
 	if (!document) {
 		return (
-			<div className="grid gap-4">
-				<header className="flex flex-wrap items-center justify-between gap-3">
-					<h1 className="text-2xl font-bold">
-						Matchups <span className="text-muted-foreground">· {day}</span>
-					</h1>
-					{dayPicker}
-				</header>
-				{data.documentError ? (
-					<Alert role="status" className="border-amber-800 bg-amber-950/40 text-amber-200">
-						<TriangleAlert aria-hidden="true" />
-						<AlertTitle>Stored research for {day} is unavailable</AlertTitle>
-						<AlertDescription className="text-amber-200/90">{data.documentError}</AlertDescription>
-					</Alert>
-				) : (
-					<Alert role="status" data-no-research="">
-						<CalendarX2 aria-hidden="true" />
-						<AlertTitle>{NO_RESEARCH_MESSAGE}</AlertTitle>
-						<AlertDescription>
-							Nothing is stored for {day} (today's Eastern slate is {data.today}). No research is inferred for missing
-							dates. Stored dates:
-						</AlertDescription>
-					</Alert>
-				)}
-				<DayLinks days={data.availableDays} DayLink={DayLink} />
+			<div className="flex flex-col gap-7 pt-4">
+				<DayHeading day={day} title={dayTitle(day, data.today, "slate")} />
+				{dateStrip}
+				<NoResearch data={data} DayLink={DayLink} />
 				<DataDisclaimer />
 			</div>
 		);
@@ -113,58 +42,48 @@ export function SlateView({ data, search, onSearch, onDay, DayLink = AnchorDayLi
 
 	const { feed } = document;
 	const isHobby = document.kind === "hobby" || feed.hobby_release === true;
-	const game = feed.games.find((entry) => entry.game.id === String(search.game)) ?? feed.games[0];
+	const game =
+		search.game === undefined ? undefined : feed.games.find((entry) => entry.game.id === String(search.game));
+
+	if (game) {
+		return (
+			<div className="flex flex-col gap-4">
+				<CriticalNotices document={document} day={day} />
+				<MatchupView
+					document={document}
+					game={game}
+					day={day}
+					today={data.today}
+					runtime={data.runtime}
+					search={search}
+					onSearch={onSearch}
+				/>
+			</div>
+		);
+	}
+
 	const emptyMessage = isHobby
 		? "No official NHL games for this Eastern date at data collection time."
 		: "No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.";
-	const inspect = (gameId: string, market: Market) =>
-		onSearch({ game: Number(gameId), market }, { hash: "section-player-intelligence" });
+	const starts = feed.games.map((entry) => entry.game.start_utc).sort();
+	const leads = [...leadCounts(feed).values()].reduce((sum, count) => sum + count, 0);
+	const summary = feed.games.length
+		? `${feed.games.length} ${feed.games.length === 1 ? "game" : "games"} · first puck drop ${easternClock(starts[0])} ET · ${leads} player ${leads === 1 ? "lead" : "leads"} worth a look`
+		: "No games on this slate";
 
 	return (
-		<div className="grid gap-3">
-			<header className="flex flex-wrap items-end justify-between gap-3">
-				<div>
-					<h1 className="text-2xl font-bold">
-						Matchups <span className="text-muted-foreground">· {feed.slate_date_eastern}</span>
-					</h1>
-					<SlateMeta feed={feed} />
-				</div>
-				{dayPicker}
-			</header>
-			<SlateStatus document={document} day={day} today={data.today} />
+		<div className="flex flex-col gap-7 pt-4">
+			<div className="flex flex-wrap items-end justify-between gap-6">
+				<DayHeading day={day} title={dayTitle(day, data.today, "slate")} summary={summary} />
+				<StatusPill document={document} day={day} today={data.today} />
+			</div>
+			<CriticalNotices document={document} day={day} />
+			{dateStrip}
 			<SlateOverview
 				feed={feed}
-				selectedId={game?.game.id ?? null}
-				onSelectGame={(gameId) => onSearch({ game: Number(gameId) })}
+				onOpenGame={(gameId) => onSearch({ game: Number(gameId), tab: "overview" }, { resetScroll: true })}
 				emptyMessage={emptyMessage}
 			/>
-			<ShortlistSection
-				feed={feed}
-				market={search.shortlistMarket}
-				minimum={search.min}
-				onMarket={(shortlistMarket) => onSearch({ shortlistMarket })}
-				onMinimum={(min) => onSearch({ min })}
-				onInspect={inspect}
-			/>
-			{game ? (
-				<>
-					<SelectedMatchupSection game={game} />
-					{isHobby ? <LineupsSection feed={feed} game={game} /> : null}
-					<MatchupLensSection game={game} />
-					<InterpretationSection feed={feed} game={game} showCoaching={!isHobby} />
-					<PlayerIntelSection feed={feed} game={game} filters={search} onFilters={onSearch} />
-					<PressureSection game={game} />
-				</>
-			) : (
-				<section
-					id="section-player-intelligence"
-					className="rounded-xl border bg-card p-4 text-sm text-muted-foreground"
-					data-empty-slate=""
-				>
-					{emptyMessage}
-				</section>
-			)}
-			<ValidationSection report={data.backtest} error={data.backtestError} />
 			<SlateProvenance document={document} runtime={data.runtime} />
 		</div>
 	);

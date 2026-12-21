@@ -11,7 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ObservatoryRouteImport } from './routes/observatory'
+import { Route as LeadsIndexRouteImport } from './routes/leads.index'
+import { Route as LeadsDayRouteImport } from './routes/leads.$day'
 import { Route as SlateDayRouteImport } from './routes/slate.$day'
+import { Route as TrackRecordIndexRouteImport } from './routes/track-record.index'
+import { Route as TrackRecordDayRouteImport } from './routes/track-record.$day'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +27,98 @@ const ObservatoryRoute = ObservatoryRouteImport.update({
   path: '/observatory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LeadsIndexRoute = LeadsIndexRouteImport.update({
+  id: '/leads/',
+  path: '/leads/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeadsDayRoute = LeadsDayRouteImport.update({
+  id: '/leads/$day',
+  path: '/leads/$day',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SlateDayRoute = SlateDayRouteImport.update({
   id: '/slate/$day',
   path: '/slate/$day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackRecordIndexRoute = TrackRecordIndexRouteImport.update({
+  id: '/track-record/',
+  path: '/track-record/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackRecordDayRoute = TrackRecordDayRouteImport.update({
+  id: '/track-record/$day',
+  path: '/track-record/$day',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/observatory': typeof ObservatoryRoute
+  '/leads/$day': typeof LeadsDayRoute
   '/slate/$day': typeof SlateDayRoute
+  '/track-record/$day': typeof TrackRecordDayRoute
+  '/leads/': typeof LeadsIndexRoute
+  '/track-record/': typeof TrackRecordIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/observatory': typeof ObservatoryRoute
+  '/leads/$day': typeof LeadsDayRoute
   '/slate/$day': typeof SlateDayRoute
+  '/track-record/$day': typeof TrackRecordDayRoute
+  '/leads': typeof LeadsIndexRoute
+  '/track-record': typeof TrackRecordIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/observatory': typeof ObservatoryRoute
+  '/leads/$day': typeof LeadsDayRoute
   '/slate/$day': typeof SlateDayRoute
+  '/track-record/$day': typeof TrackRecordDayRoute
+  '/leads/': typeof LeadsIndexRoute
+  '/track-record/': typeof TrackRecordIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/observatory' | '/slate/$day'
+  fullPaths:
+    | '/'
+    | '/observatory'
+    | '/leads/$day'
+    | '/slate/$day'
+    | '/track-record/$day'
+    | '/leads/'
+    | '/track-record/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/observatory' | '/slate/$day'
-  id: '__root__' | '/' | '/observatory' | '/slate/$day'
+  to:
+    | '/'
+    | '/observatory'
+    | '/leads/$day'
+    | '/slate/$day'
+    | '/track-record/$day'
+    | '/leads'
+    | '/track-record'
+  id:
+    | '__root__'
+    | '/'
+    | '/observatory'
+    | '/leads/$day'
+    | '/slate/$day'
+    | '/track-record/$day'
+    | '/leads/'
+    | '/track-record/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ObservatoryRoute: typeof ObservatoryRoute
+  LeadsDayRoute: typeof LeadsDayRoute
   SlateDayRoute: typeof SlateDayRoute
+  TrackRecordDayRoute: typeof TrackRecordDayRoute
+  LeadsIndexRoute: typeof LeadsIndexRoute
+  TrackRecordIndexRoute: typeof TrackRecordIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +137,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ObservatoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/leads/': {
+      id: '/leads/'
+      path: '/leads'
+      fullPath: '/leads/'
+      preLoaderRoute: typeof LeadsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leads/$day': {
+      id: '/leads/$day'
+      path: '/leads/$day'
+      fullPath: '/leads/$day'
+      preLoaderRoute: typeof LeadsDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/slate/$day': {
       id: '/slate/$day'
       path: '/slate/$day'
       fullPath: '/slate/$day'
       preLoaderRoute: typeof SlateDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track-record/': {
+      id: '/track-record/'
+      path: '/track-record'
+      fullPath: '/track-record/'
+      preLoaderRoute: typeof TrackRecordIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track-record/$day': {
+      id: '/track-record/$day'
+      path: '/track-record/$day'
+      fullPath: '/track-record/$day'
+      preLoaderRoute: typeof TrackRecordDayRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +178,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ObservatoryRoute: ObservatoryRoute,
+  LeadsDayRoute: LeadsDayRoute,
   SlateDayRoute: SlateDayRoute,
+  TrackRecordDayRoute: TrackRecordDayRoute,
+  LeadsIndexRoute: LeadsIndexRoute,
+  TrackRecordIndexRoute: TrackRecordIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

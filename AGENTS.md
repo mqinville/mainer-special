@@ -32,7 +32,7 @@ flowchart LR
   - All take `--day` (default `slateDay(now)`) and `--replay <fixture dir>` (offline, frozen clock).
   - **`docs/INGESTION.md` is the ingest reference**: what each CLI reads and writes, run order (`backtest` needs that day's promoted `pregame` research), timing (snapshot/backtest before puck drop; freezes are permanent), the stdout summary and `ingest_runs`/`source_fetches`, and the scratch-database test recipe. Update it when CLI behavior, flags, tables or schedules change.
 - `packages/db` owns the Drizzle schema (`src/schema.ts`), migrations (`drizzle/`), `repo.ts` (validated JSONB documents, promotion, archives, settlements) and `import-legacy.ts` (`db:import`: loads the frozen pre-cutover history from `legacy-data/`, idempotent).
-- `apps/web` reads Postgres through server functions: `/` → `/slate/{Eastern day}`, `/slate/$day` (hobby briefing if stored, else pregame research, plus the latest backtest report), `/observatory` (latest publishable snapshot).
+- `apps/web` reads Postgres through server functions: `/` → `/slate/{Eastern day}`, `/slate/$day` (games and matchups: hobby briefing if stored, else pregame research), `/leads/$day` (that day's shortlist), `/track-record/$day` (latest backtest report through that day), `/leads` and `/track-record` → today's, `/observatory` (latest publishable snapshot).
 
 **Database rules (enforced in SQL, `packages/db/drizzle/0001_*.sql`, `0002_*.sql`):**
 - RLS is enabled on every table with **no policies**, and anon/authenticated grants are revoked. Only the server's direct Postgres connection can read or write.

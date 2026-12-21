@@ -3,13 +3,25 @@ import { ExternalLink } from "#/components/research/primitives";
 import type { SlateDocument } from "#/lib/documents";
 
 /** Section 11: where this page's research came from, plus the data-source disclaimer. */
-export function SlateProvenance({ document, runtime }: { document: SlateDocument; runtime: string }) {
+export function SlateProvenance({
+	document,
+	runtime,
+	disclaimer = true,
+}: {
+	document: SlateDocument;
+	runtime: string;
+	/** False where the page already shows the data disclaimer (matchup footer). */
+	disclaimer?: boolean;
+}) {
 	const { feed, hobby } = document;
 	const schedule = feed.schedule_source || feed.source_url;
 	return (
-		<footer id="build-provenance" className="mt-4 rounded-xl border bg-card p-4 text-xs text-muted-foreground">
-			<h2 className="mb-1 text-sm font-semibold text-foreground">Provenance</h2>
-			<ul className="grid gap-0.5">
+		<footer
+			id="build-provenance"
+			className="flex flex-col gap-2 border-t pt-6 text-[13px] leading-normal text-muted-foreground"
+		>
+			<h2 className="text-sm font-semibold text-foreground">Provenance</h2>
+			<ul className="grid gap-0.5 text-xs">
 				<li>
 					{document.kind === "hobby" ? "Hobby briefing" : "Pregame matchup research"} document #{document.documentId} ·
 					schema {feed.schema_version}
@@ -33,12 +45,11 @@ export function SlateProvenance({ document, runtime }: { document: SlateDocument
 				{feed.slate_shortlist_method ? <li>Shortlist method: {feed.slate_shortlist_method}</li> : null}
 				<li>Server runtime: {runtime}</li>
 			</ul>
-			<DataDisclaimer>
-				<p>
-					Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line
-					combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.
-				</p>
-			</DataDisclaimer>
+			<p className="text-xs">
+				Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line
+				combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.
+			</p>
+			{disclaimer ? <DataDisclaimer /> : null}
 		</footer>
 	);
 }

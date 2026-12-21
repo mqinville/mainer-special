@@ -29,7 +29,7 @@ See **`docs/INGESTION.md`** for the ingest flow, run order and timing, reading r
 
 | Path | Purpose |
 |---|---|
-| `apps/web` | TanStack Start + React app: `/slate/$day` (matchup screen / hobby briefing) and `/observatory` |
+| `apps/web` | TanStack Start + React app: `/slate/$day` (matchup screen / hobby briefing), `/leads/$day`, `/track-record/$day` and `/observatory` |
 | `packages/core` | Pure domain logic, Zod schemas, frozen golden fixtures |
 | `packages/db` | Drizzle schema, migrations (RLS on every table, no policies), legacy importer |
 | `packages/ingest` | Real source fetchers, the `ingest:*` CLIs and the hand-curated coaching library (`data/`) |

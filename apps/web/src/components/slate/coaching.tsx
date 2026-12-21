@@ -3,7 +3,7 @@ import { ExternalLink, Muted } from "#/components/research/primitives";
 import { verifiedRate } from "#/lib/research";
 
 function CoachStatus({ children }: { children: React.ReactNode }) {
-	return <div className="mt-3 border-l-4 border-amber-400 bg-amber-950/30 px-3 py-2.5 text-xs">{children}</div>;
+	return <div className="bg-caution px-3 py-2.5 text-xs text-caution-foreground">{children}</div>;
 }
 
 function CoachCard({
@@ -17,11 +17,11 @@ function CoachCard({
 }) {
 	if (!profile) return <CoachStatus>{code} coaching profile unavailable.</CoachStatus>;
 	return (
-		<div className="rounded-lg border bg-background/40 p-3 text-xs">
+		<div className="border bg-card p-4 text-xs leading-relaxed">
 			<h4 className="text-sm font-semibold">
 				{code} · {profile.name}
 			</h4>
-			<p className="mt-1 font-semibold text-sky-300">{profile.style}</p>
+			<p className="mt-1 font-semibold text-brand">{profile.style}</p>
 			<p className="mt-2">{profile.commentary}</p>
 			<p className="mt-2">
 				<strong>What to test in the numbers:</strong> {profile.implication}
@@ -69,8 +69,8 @@ export function CoachIntelligence({ feed, game }: { feed: MatchupFeed; game: Mat
 	if (hHD !== null && aHA !== null)
 		comparisons.push(`${home} creates ${hHD.toFixed(1)} high-danger chances/60; ${away} allows ${aHA.toFixed(1)}/60`);
 	return (
-		<div className="mt-3 rounded-lg border bg-background/40 p-3 text-sm">
-			<h3 className="font-semibold">Coaching systems · sourced matchup intelligence</h3>
+		<div className="flex flex-col gap-2 border-t border-rule pt-4 text-sm">
+			<h3 className="text-lg font-bold tracking-tight">Coaching systems · sourced matchup intelligence</h3>
 			<Muted>
 				Coach research last source-reviewed {sources.reviewed_on || sources.as_of} · Slate {sources.as_of}. Published
 				priorities are not proof of a current game plan, unchanged coach assignment or player deployment.
@@ -80,7 +80,7 @@ export function CoachIntelligence({ feed, game }: { feed: MatchupFeed; game: Mat
 				<CoachCard code={home} profile={H} reviewedOn={sources.reviewed_on} />
 			</div>
 			{A && H ? (
-				<div className="rounded-lg border bg-muted/30 p-3 text-xs">
+				<div className="bg-muted p-4 text-xs leading-relaxed">
 					<strong>System-versus-system assessment</strong>
 					<p className="mt-1">
 						{away} aims to {A.style.toLowerCase()}; {home} emphasizes {H.style.toLowerCase()}. Those priorities can

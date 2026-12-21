@@ -1,59 +1,47 @@
 import type { MatchupFeed } from "@mainer/core/schemas/derived";
-import { FormStrip, InterestBadge, ResearchSection, TeamLogo } from "#/components/research/primitives";
-import { Badge } from "#/components/ui/badge";
-import { easternTime } from "#/lib/research";
-import { cn } from "#/lib/utils";
+import { ResearchSection } from "#/components/research/primitives";
+import { GameCard } from "./game-card";
 
-/** Section 2: one tile per official game, with logos, L5 form and review interest. */
+/** Shortlist leads per game id (only leads whose game index still matches). */
+export function leadCounts(feed: MatchupFeed): Map<string, number> {
+	const counts = new Map<string, number>();
+	for (const pick of feed.slate_shortlist ?? []) {
+		if (feed.games[pick.game_index]?.game.id !== pick.game_id) continue;
+		counts.set(pick.game_id, (counts.get(pick.game_id) ?? 0) + 1);
+	}
+	return counts;
+}
+
+/** The slate's games as cards: logos, L5 form, review interest and lead counts. */
 export function SlateOverview({
 	feed,
-	selectedId,
-	onSelectGame,
+	onOpenGame,
 	emptyMessage,
 }: {
 	feed: MatchupFeed;
-	selectedId: string | null;
-	onSelectGame: (gameId: string) => void;
+	onOpenGame: (gameId: string) => void;
 	emptyMessage: string;
 }) {
+	const counts = leadCounts(feed);
 	return (
 		<ResearchSection
 			id="section-slate"
-			title="Slate overview"
-			description="Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup"
-			aside={<Badge variant="secondary">{feed.slate_date_eastern} ET</Badge>}
+			title="Games"
+			description="Verified team form, oldest to newest. Open a matchup for its L10 form, team stats, players and lineups."
 		>
 			{feed.games.length ? (
-				<fieldset className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(245px,1fr))] gap-2">
-					<legend className="sr-only">Games</legend>
-					{feed.games.map((entry) => {
-						const active = entry.game.id === selectedId;
-						return (
-							<button
-								key={entry.game.id}
-								type="button"
-								aria-pressed={active}
-								onClick={() => onSelectGame(entry.game.id)}
-								className={cn(
-									"min-w-0 rounded-lg border bg-background/40 p-3 text-left transition-colors outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-									active && "border-sky-400 bg-sky-950/40",
-								)}
-							>
-								<div className="mb-1 flex items-center justify-between gap-2">
-									<TeamLogo code={entry.game.away} src={entry.team_logos?.away} />
-									<span className="text-xs text-muted-foreground">@</span>
-									<TeamLogo code={entry.game.home} src={entry.team_logos?.home} road />
-								</div>
-								<p className="text-xs text-muted-foreground">{easternTime(entry.game.start_utc)} ET</p>
-								<FormStrip items={entry.last10_form?.away} code={entry.game.away} count={5} />
-								<FormStrip items={entry.last10_form?.home} code={entry.game.home} count={5} />
-								<InterestBadge interest={entry.review_interest} className="mt-1.5" />
-							</button>
-						);
-					})}
-				</fieldset>
+				<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] gap-4">
+					{feed.games.map((entry) => (
+						<GameCard
+							key={entry.game.id}
+							game={entry}
+							leads={counts.get(entry.game.id) ?? 0}
+							onOpen={() => onOpenGame(entry.game.id)}
+						/>
+					))}
+				</div>
 			) : (
-				<p className="rounded-md bg-muted/40 p-3 text-sm text-muted-foreground" data-empty-slate="">
+				<p className="border-y border-rule py-10 text-center text-[15px] text-soft-foreground" data-empty-slate="">
 					{emptyMessage}
 				</p>
 			)}

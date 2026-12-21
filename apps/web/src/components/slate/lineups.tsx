@@ -7,7 +7,7 @@ import { SPECIAL_TEAM_KEYS, type SpecialTeamKey, unitEvidence } from "#/lib/line
 import { CoachIntelligence } from "./coaching";
 
 function NotVerified({ children = "Not verified" }: { children?: ReactNode }) {
-	return <span className="text-amber-200/90">{children}</span>;
+	return <span className="text-warning-foreground">{children}</span>;
 }
 
 function Names({ names }: { names: string[] | null | undefined }) {
@@ -16,8 +16,11 @@ function Names({ names }: { names: string[] | null | undefined }) {
 
 function HeadingRow({ children }: { children: ReactNode }) {
 	return (
-		<TableRow className="bg-sky-950/60 hover:bg-sky-950/60">
-			<TableCell colSpan={3} className="text-center text-xs font-extrabold tracking-widest uppercase">
+		<TableRow className="border-rule bg-muted hover:bg-muted">
+			<TableCell
+				colSpan={3}
+				className="text-center text-xs font-bold tracking-[0.06em] text-muted-foreground uppercase"
+			>
 				{children}
 			</TableCell>
 		</TableRow>
@@ -26,7 +29,7 @@ function HeadingRow({ children }: { children: ReactNode }) {
 
 function UnitLabel({ children }: { children: ReactNode }) {
 	return (
-		<span className="inline-block min-w-10 rounded border border-sky-700 bg-sky-950 px-1 text-xs font-extrabold">
+		<span className="inline-block min-w-10 bg-secondary px-1.5 py-0.5 text-xs font-bold text-foreground">
 			{children}
 		</span>
 	);
@@ -51,7 +54,7 @@ function UnitRows({
 		<>
 			<HeadingRow>{title}</HeadingRow>
 			{Array.from({ length: count }, (_, index) => `${prefix}${index + 1}`).map((label, index) => (
-				<TableRow key={label}>
+				<TableRow key={label} className="border-rule">
 					<TableCell className="w-[45%] text-center whitespace-normal">
 						<Names names={pick(away, index)} />
 					</TableCell>
@@ -79,7 +82,7 @@ function SpecialTeamCell({ team, unit, index }: { team: LineupTeam | null; unit:
 		<div>
 			<div className="mx-auto max-w-sm text-sm leading-relaxed">{assigned.join(" · ")}</div>
 			<div className="mt-1 text-[11px] text-muted-foreground">
-				<span className={projected ? "text-amber-300" : "text-emerald-300"}>
+				<span className={projected ? "text-caution-foreground" : "text-positive-foreground"}>
 					{projected ? "Projected" : "Observed prior game"}
 				</span>{" "}
 				· {projected ? "Dated projection" : `Observed ${evidence.observed_date || "previous game"}`} ·{" "}
@@ -105,7 +108,7 @@ export function LineupsSection({ feed, game }: { feed: MatchupFeed; game: Matchu
 	const slateTeams = [...new Set(feed.games.flatMap((entry) => [entry.game.away, entry.game.home]))];
 	const missingTeams = slateTeams.filter((code) => !safeDate || !data?.teams?.[code]);
 	return (
-		<ResearchSection id="lineups" title={`Lineups · ${away} vs ${home}`}>
+		<ResearchSection id="lineups" size="md" title={`Lineups · ${away} vs ${home}`}>
 			<div className="my-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 				<Badge variant="secondary">
 					{safeDate
@@ -161,7 +164,7 @@ export function LineupsSection({ feed, game }: { feed: MatchupFeed; game: Matchu
 							{SPECIAL_TEAM_KEYS.map((unit, index) => (
 								<Fragment key={unit}>
 									{index === 2 ? <HeadingRow>Special teams · penalty kill</HeadingRow> : null}
-									<TableRow className="bg-muted/20">
+									<TableRow className="border-rule">
 										<TableCell className="text-center whitespace-normal">
 											<SpecialTeamCell team={A} unit={unit} index={index} />
 										</TableCell>
@@ -177,7 +180,7 @@ export function LineupsSection({ feed, game }: { feed: MatchupFeed; game: Matchu
 						</>
 					) : (
 						<TableRow>
-							<TableCell colSpan={3} className="whitespace-normal text-amber-200/90">
+							<TableCell colSpan={3} className="whitespace-normal text-warning-foreground">
 								No dated, source-verified projected lines were collected for this matchup. Nothing inferred from player
 								history.
 							</TableCell>
@@ -194,7 +197,9 @@ export function LineupsSection({ feed, game }: { feed: MatchupFeed; game: Matchu
 					shots.
 				</Muted>
 			) : (
-				<p className="mt-2 text-sm text-amber-200/90">Special-teams assignments unavailable without dated evidence.</p>
+				<p className="mt-2 text-sm text-warning-foreground">
+					Special-teams assignments unavailable without dated evidence.
+				</p>
 			)}
 			<Muted className="mt-2">
 				{previousObserved

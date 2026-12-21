@@ -2,20 +2,19 @@ import type { EvidenceTier, FormGame, Interest, Momentum, MomentumLevel } from "
 import {
 	ArrowLeftRight,
 	ArrowRight,
-	ChevronDown,
+	Check,
 	ChevronRight,
 	CircleDashed,
+	CircleDot,
 	Diamond,
-	Eye,
 	History,
 	type LucideIcon,
 	Minus,
-	SignalHigh,
-	SignalMedium,
 	Sparkles,
 	TrendingDown,
 	TrendingUp,
 	Triangle,
+	TriangleAlert,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "#/components/ui/badge";
@@ -23,6 +22,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#/component
 import {
 	EVIDENCE_TIERS,
 	fixed,
+	formRecord,
 	isNum,
 	MOMENTUM_NAMES,
 	meterWidth,
@@ -35,7 +35,7 @@ import {
 } from "#/lib/research";
 import { cn } from "#/lib/utils";
 
-/** Major page section: collapsible, open by default (the legacy `<details open>`). */
+/** Page section: heading, optional one-line description and a right-aligned aside (filters, counts). */
 export function ResearchSection({
 	id,
 	title,
@@ -43,6 +43,7 @@ export function ResearchSection({
 	aside,
 	children,
 	className,
+	size = "lg",
 }: {
 	id: string;
 	title: ReactNode;
@@ -50,28 +51,25 @@ export function ResearchSection({
 	aside?: ReactNode;
 	children: ReactNode;
 	className?: string;
+	/** `lg` for page-level sections, `md` for sections inside a matchup tab. */
+	size?: "lg" | "md";
 }) {
 	return (
-		<Collapsible defaultOpen asChild>
-			<section id={id} aria-labelledby={`${id}-title`} className={cn("rounded-xl border bg-card", className)}>
-				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-					<div className="min-w-0">
-						<h2 id={`${id}-title`} className="text-base font-semibold">
-							<CollapsibleTrigger className="group inline-flex items-center gap-2 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-								<ChevronDown
-									aria-hidden="true"
-									className="size-4 shrink-0 transition-transform group-data-[state=closed]:-rotate-90"
-								/>
-								{title}
-							</CollapsibleTrigger>
-						</h2>
-						{description ? <p className="mt-0.5 pl-6 text-xs text-muted-foreground">{description}</p> : null}
-					</div>
-					{aside}
+		<section id={id} aria-labelledby={`${id}-title`} className={cn("flex min-w-0 flex-col gap-4", className)}>
+			<div className="flex flex-wrap items-end justify-between gap-4">
+				<div className="flex min-w-0 flex-col gap-1.5">
+					<h2
+						id={`${id}-title`}
+						className={cn("font-bold tracking-tight", size === "lg" ? "text-2xl" : "text-[22px] leading-tight")}
+					>
+						{title}
+					</h2>
+					{description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
 				</div>
-				<CollapsibleContent className="px-4 pb-4">{children}</CollapsibleContent>
-			</section>
-		</Collapsible>
+				{aside}
+			</div>
+			<div className="min-w-0">{children}</div>
+		</section>
 	);
 }
 
@@ -89,10 +87,10 @@ export function Disclosure({
 }) {
 	return (
 		<Collapsible defaultOpen={defaultOpen} className={cn("text-sm", className)}>
-			<CollapsibleTrigger className="group inline-flex items-center gap-1.5 rounded-md text-left text-sky-300 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+			<CollapsibleTrigger className="group inline-flex min-h-11 items-center gap-1.5 text-left font-semibold text-brand outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
 				<ChevronRight
 					aria-hidden="true"
-					className="size-3.5 shrink-0 transition-transform group-data-[state=open]:rotate-90"
+					className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-90"
 				/>
 				{summary}
 			</CollapsibleTrigger>
@@ -102,11 +100,21 @@ export function Disclosure({
 }
 
 export function Muted({ children, className }: { children: ReactNode; className?: string }) {
-	return <p className={cn("text-xs text-muted-foreground", className)}>{children}</p>;
+	return <p className={cn("text-xs leading-relaxed text-muted-foreground", className)}>{children}</p>;
 }
 
 export function Warn({ children, className }: { children: ReactNode; className?: string }) {
-	return <p className={cn("text-sm text-amber-300", className)}>{children}</p>;
+	return <p className={cn("text-sm text-warning-foreground", className)}>{children}</p>;
+}
+
+/** Caveat line with a warning icon (unconfirmed goalies, limitations, suppressed screening). */
+export function Caveat({ children, className }: { children: ReactNode; className?: string }) {
+	return (
+		<div className={cn("flex items-start gap-2.5 text-[13px] leading-normal text-warning-foreground", className)}>
+			<TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+			<div>{children}</div>
+		</div>
+	);
 }
 
 /** Explicit "unavailable" text for a missing value; never a zero. */
@@ -118,6 +126,69 @@ export function Unavailable({ children = "Unavailable", title }: { children?: Re
 	);
 }
 
+/** Small square label: counts and plain tags next to a signal badge. */
+export function Chip({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
+	return (
+		<span
+			title={title}
+			className={cn(
+				"inline-flex items-center gap-1.5 bg-secondary px-2.5 py-1 text-xs font-semibold text-soft-foreground",
+				className,
+			)}
+		>
+			{children}
+		</span>
+	);
+}
+
+/** Label over a large number, on the page ground (player detail, audit summary). */
+export function StatTile({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+	return (
+		<div className={cn("min-w-0 bg-background p-3", className)}>
+			<div className="text-xs text-muted-foreground">{label}</div>
+			<div className="text-[22px] font-bold tabular-nums">{children}</div>
+		</div>
+	);
+}
+
+/** Pressed-button group used for every filter on the slate (markets, windows). */
+export function SegmentedControl<T extends string>({
+	label,
+	value,
+	options,
+	onChange,
+	className,
+}: {
+	label: string;
+	value: T;
+	options: ReadonlyArray<readonly [T, string]>;
+	onChange: (value: T) => void;
+	className?: string;
+}) {
+	return (
+		<fieldset className={cn("m-0 inline-flex min-w-0 flex-wrap gap-0.5 border-0 bg-muted p-1", className)}>
+			<legend className="sr-only">{label}</legend>
+			{options.map(([key, text]) => {
+				const active = key === value;
+				return (
+					<button
+						key={key}
+						type="button"
+						aria-pressed={active}
+						onClick={() => onChange(key)}
+						className={cn(
+							"min-h-9 px-3 text-[13px] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+							active && "bg-accent font-semibold text-foreground",
+						)}
+					>
+						{text}
+					</button>
+				);
+			})}
+		</fieldset>
+	);
+}
+
 const TIER_ICONS: Record<EvidenceTier, LucideIcon> = {
 	aligned: Sparkles,
 	history: History,
@@ -126,10 +197,10 @@ const TIER_ICONS: Record<EvidenceTier, LucideIcon> = {
 };
 
 const TIER_STYLES: Record<EvidenceTier, string> = {
-	aligned: "border-emerald-700 bg-emerald-950 text-emerald-300",
-	history: "border-sky-700 bg-sky-950 text-sky-300",
-	context: "border-violet-700 bg-violet-950 text-violet-300",
-	mixed: "border-amber-700 bg-amber-950 text-amber-300",
+	aligned: "bg-positive text-positive-foreground",
+	history: "bg-info text-info-foreground",
+	context: "bg-secondary text-soft-foreground",
+	mixed: "bg-caution text-caution-foreground",
 };
 
 export function TierIcon({ tier }: { tier: unknown }) {
@@ -142,7 +213,7 @@ export function TierIcon({ tier }: { tier: unknown }) {
 			aria-label={`${TIER_LABELS[safe]}. ${TIER_HELP[safe]}`}
 			title={TIER_HELP[safe]}
 			tabIndex={0}
-			className={cn("size-5 rounded-md p-0", TIER_STYLES[safe])}
+			className={cn("size-5 border-0 p-0", TIER_STYLES[safe])}
 		>
 			<Icon aria-hidden="true" />
 		</Badge>
@@ -151,8 +222,8 @@ export function TierIcon({ tier }: { tier: unknown }) {
 
 export function EvidenceLegend() {
 	return (
-		<div className="my-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-			<strong className="text-foreground">Evidence key</strong>
+		<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+			<strong className="font-semibold text-foreground">Evidence key</strong>
 			{EVIDENCE_TIERS.map((tier) => (
 				<span key={tier} className="inline-flex items-center gap-1.5" title={TIER_HELP[tier]}>
 					<TierIcon tier={tier} />
@@ -171,26 +242,50 @@ const MOMENTUM_ICONS: Record<MomentumLevel, LucideIcon> = {
 	unavailable: CircleDashed,
 };
 
-const MOMENTUM_STYLES: Record<MomentumLevel, string> = {
-	rising: "border-emerald-700 bg-emerald-950 text-emerald-300",
-	declining: "border-rose-700 bg-rose-950 text-rose-300",
-	stable: "border-sky-700 bg-sky-950 text-sky-300",
-	mixed: "border-amber-700 bg-amber-950 text-amber-300",
-	unavailable: "border-border bg-muted text-muted-foreground",
+const MOMENTUM_TEXT: Record<MomentumLevel, string> = {
+	rising: "text-positive-foreground",
+	declining: "text-negative-foreground",
+	stable: "text-soft-foreground",
+	mixed: "text-caution-foreground",
+	unavailable: "text-muted-foreground",
 };
 
+const MOMENTUM_FILL: Record<MomentumLevel, string> = {
+	rising: "bg-positive",
+	declining: "bg-negative",
+	stable: "bg-secondary",
+	mixed: "bg-caution",
+	unavailable: "bg-secondary",
+};
+
+/** Opportunity momentum as a filled tag (compact lists). */
 export function MomentumBadge({ level, method }: { level: unknown; method?: string }) {
 	const safe = safeMomentum(level);
 	const Icon = MOMENTUM_ICONS[safe];
 	return (
 		<Badge
 			variant="outline"
-			className={cn("rounded-md", MOMENTUM_STYLES[safe])}
+			className={cn("border-0 px-2 py-0.5 font-semibold", MOMENTUM_FILL[safe], MOMENTUM_TEXT[safe])}
 			title={method || "Observed changes only; not a prediction"}
 		>
 			<Icon role="img" aria-label={`Opportunity momentum: ${MOMENTUM_NAMES[safe]}`} />
 			{MOMENTUM_NAMES[safe]}
 		</Badge>
+	);
+}
+
+/** Opportunity momentum as coloured text with its icon (table cells). */
+export function TrendLabel({ level, method }: { level: unknown; method?: string }) {
+	const safe = safeMomentum(level);
+	const Icon = MOMENTUM_ICONS[safe];
+	return (
+		<span
+			className={cn("inline-flex items-center gap-1.5 font-semibold", MOMENTUM_TEXT[safe])}
+			title={method || "Observed changes only; not a prediction"}
+		>
+			<Icon role="img" aria-label={`Opportunity momentum: ${MOMENTUM_NAMES[safe]}`} className="size-4 shrink-0" />
+			{MOMENTUM_NAMES[safe]}
+		</span>
 	);
 }
 
@@ -204,7 +299,7 @@ export function MomentumReadout({ momentum }: { momentum: Momentum | null | unde
 	];
 	return (
 		<div
-			className="mt-2 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground"
+			className="flex flex-wrap gap-x-3 text-xs text-muted-foreground tabular-nums"
 			title="Recent window minus prior window; unavailable indicators are omitted"
 		>
 			{items.map(([key, name, unit]) => {
@@ -220,85 +315,83 @@ export function MomentumReadout({ momentum }: { momentum: Momentum | null | unde
 }
 
 const INTEREST_ICONS = {
-	strong: SignalHigh,
-	mixed: SignalMedium,
-	watch: Eye,
+	strong: Check,
+	mixed: ArrowLeftRight,
+	watch: CircleDot,
 	neutral: Minus,
 	unavailable: CircleDashed,
 } as const;
 
 const INTEREST_STYLES = {
-	strong: "border-emerald-700 bg-emerald-950 text-emerald-300",
-	mixed: "border-amber-700 bg-amber-950 text-amber-300",
-	watch: "border-sky-700 bg-sky-950 text-sky-300",
-	neutral: "border-border bg-muted text-muted-foreground",
-	unavailable: "border-border bg-muted text-muted-foreground",
+	strong: "bg-positive text-positive-foreground",
+	mixed: "bg-caution text-caution-foreground",
+	watch: "bg-info text-info-foreground",
+	neutral: "bg-secondary text-soft-foreground",
+	unavailable: "bg-secondary text-muted-foreground",
 } as const;
 
+/** Review interest (the stored label) as the game's signal tag. */
 export function InterestBadge({ interest, className }: { interest: Interest | null | undefined; className?: string }) {
 	const level = safeInterest(interest?.level);
 	const label = interest?.label || "Data incomplete";
 	const Icon = INTEREST_ICONS[level];
 	return (
-		<Badge variant="outline" className={cn("rounded-md", INTEREST_STYLES[level], className)}>
-			<Icon role="img" aria-label={`Review interest: ${level}`} />
+		<Badge
+			variant="outline"
+			className={cn("border-0 px-2.5 py-1 font-semibold [&>svg]:size-3.5", INTEREST_STYLES[level], className)}
+		>
+			<Icon role="img" aria-label={`Review interest: ${level}`} strokeWidth={2.5} />
 			{label}
 		</Badge>
 	);
 }
 
-export function TeamLogo({
+const MARK_SIZES = { sm: "size-9 text-[11px]", md: "size-11 text-xs", lg: "size-14 text-sm" } as const;
+
+/** Official team logo in a round chip; the team code when no logo was collected. */
+export function TeamMark({
 	code,
 	src,
-	road = false,
+	size = "sm",
+	className,
 }: {
 	code: string;
 	src: string | null | undefined;
-	road?: boolean;
+	size?: keyof typeof MARK_SIZES;
+	className?: string;
 }) {
 	return (
-		<div className={cn("flex min-w-0 items-center gap-2 font-bold", road && "flex-row-reverse")}>
-			{src ? <img src={src} alt={`${code} team logo`} className="size-9 shrink-0 object-contain" /> : null}
-			<span>{code}</span>
-		</div>
+		<span
+			className={cn(
+				"inline-flex shrink-0 items-center justify-center rounded-full bg-secondary font-bold",
+				MARK_SIZES[size],
+				className,
+			)}
+		>
+			{src ? <img src={src} alt={`${code} team logo`} className="size-[78%] object-contain" /> : code}
+		</span>
 	);
 }
 
 const FORM_STYLES: Record<FormGame["result"], string> = {
-	W: "bg-emerald-950 text-emerald-300",
-	L: "bg-rose-950 text-rose-300",
-	OTL: "bg-amber-950 text-amber-200",
+	W: "bg-positive text-positive-foreground",
+	L: "bg-negative text-negative-foreground",
+	OTL: "bg-caution text-caution-foreground",
 };
 
-/** Verified team form, oldest to newest. Fewer than 10 verified games renders as incomplete. */
-export function FormStrip({
+/** Verified form results as square tokens, oldest to newest. */
+export function FormTokens({
 	items,
-	code,
-	count,
+	className,
+	size = "sm",
 }: {
-	items: FormGame[] | null | undefined;
-	code: string;
-	count: 5 | 10;
+	items: FormGame[];
+	className?: string;
+	size?: "sm" | "md";
 }) {
-	if (!items || items.length < 10) {
-		return (
-			<div className="my-1 flex items-center gap-2 text-xs">
-				<span className="min-w-20 text-muted-foreground">
-					{code} L{count}
-				</span>
-				<span className="text-muted-foreground">Unverified or incomplete</span>
-			</div>
-		);
-	}
-	const subset = items.slice(-count);
-	const record = { W: 0, L: 0, OTL: 0 };
-	for (const item of subset) record[item.result] += 1;
 	return (
-		<div className="my-1 flex flex-nowrap items-center gap-1 text-xs">
-			<span className="min-w-20 whitespace-nowrap text-muted-foreground">
-				{code} L{count} · {record.W}-{record.L}-{record.OTL}
-			</span>
-			{subset.map((game) => {
+		<div className={cn("flex flex-wrap gap-[3px]", className)}>
+			{items.map((game) => {
 				const detail = `${game.date} vs ${game.opponent} · ${game.score} (${game.finish})`;
 				return (
 					<span
@@ -308,7 +401,8 @@ export function FormStrip({
 						role="img"
 						aria-label={`${game.result === "OTL" ? "Overtime loss" : game.result === "W" ? "Win" : "Loss"}: ${detail}`}
 						className={cn(
-							"inline-flex h-5 w-6 items-center justify-center rounded text-[10px] font-bold",
+							"inline-flex items-center justify-center text-[10px] font-bold",
+							size === "sm" ? "size-5" : "size-[22px]",
 							FORM_STYLES[game.result],
 						)}
 					>
@@ -316,6 +410,50 @@ export function FormStrip({
 					</span>
 				);
 			})}
+		</div>
+	);
+}
+
+/** The last `count` verified games, or null when fewer than 10 are verified (incomplete form is never drawn). */
+export function verifiedForm(items: FormGame[] | null | undefined, count: 5 | 10): FormGame[] | null {
+	return items && items.length >= 10 ? items.slice(-count) : null;
+}
+
+/** Labelled form line: "CBJ L5 · 3-2-0" then tokens, or an explicit incomplete state. */
+export function FormStrip({
+	items,
+	code,
+	count,
+}: {
+	items: FormGame[] | null | undefined;
+	code: string;
+	count: 5 | 10;
+}) {
+	const subset = verifiedForm(items, count);
+	return (
+		<div className="my-1 flex flex-wrap items-center gap-2 text-xs">
+			<span className="min-w-20 whitespace-nowrap text-muted-foreground">
+				{code} L{count}
+				{subset ? ` · ${formRecord(subset)}` : ""}
+			</span>
+			{subset ? <FormTokens items={subset} /> : <span className="text-muted-foreground">Unverified or incomplete</span>}
+		</div>
+	);
+}
+
+/** L10 hit ticks (decorative) followed by the hit count. */
+export function HitTicks({ hits, games }: { hits: number; games: number }) {
+	return (
+		<div className="flex items-center gap-2.5">
+			<span aria-hidden="true" className="inline-flex gap-0.5">
+				{Array.from({ length: games }, (_, index) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length decorative ticks
+					<span key={index} className={cn("inline-block h-3.5 w-[5px]", index < hits ? "bg-brand" : "bg-accent")} />
+				))}
+			</span>
+			<span className="font-semibold tabular-nums">
+				{hits}/{games}
+			</span>
 		</div>
 	);
 }
@@ -348,12 +486,12 @@ export function Meter({
 				</strong>
 			</div>
 			<div
-				className="mt-1 h-1.5 overflow-hidden rounded bg-muted"
+				className="mt-1 h-1.5 overflow-hidden bg-muted"
 				role="img"
 				aria-label={`${ariaLabel}: ${value === null ? "unavailable" : value.toFixed(digits)}`}
 			>
 				<div
-					className={cn("h-full rounded", tone === "for" ? "bg-sky-400" : "bg-orange-400")}
+					className={cn("h-full", tone === "for" ? "bg-brand" : "bg-muted-foreground")}
 					style={{ width: `${width}%` }}
 				/>
 			</div>
@@ -363,7 +501,7 @@ export function Meter({
 
 export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
 	return (
-		<a href={href} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-2">
+		<a href={href} target="_blank" rel="noopener noreferrer" className="text-brand underline underline-offset-2">
 			{children}
 		</a>
 	);

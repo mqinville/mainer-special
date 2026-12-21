@@ -1,5 +1,5 @@
 import type { MatchupFeed, MatchupGame, TeamWindow } from "@mainer/core/schemas/derived";
-import { Disclosure, InterestBadge, Muted, ResearchSection } from "#/components/research/primitives";
+import { Caveat, Disclosure, InterestBadge, Muted } from "#/components/research/primitives";
 import { verifiedRate } from "#/lib/research";
 import { CoachIntelligence } from "./coaching";
 
@@ -102,12 +102,12 @@ function TeamEvidence({
 		);
 	}
 	return (
-		<div className="my-2 rounded-lg border bg-background/40 p-3 text-sm">
-			<strong>
+		<div className="border bg-card p-4 text-sm">
+			<strong className="font-semibold">
 				{code} attacking {opponent}
 			</strong>
 			{lines.length ? (
-				<ul className="mt-1 list-disc pl-5">
+				<ul className="mt-1 list-disc pl-5 leading-relaxed text-foreground/90">
 					{lines.map((line) => (
 						<li key={line} className="my-1">
 							{line}
@@ -121,25 +121,19 @@ function TeamEvidence({
 	);
 }
 
-function TacticalAssessment({ game }: { game: MatchupGame }) {
+/** Directional 5v5 evidence for both attacking directions, with the metric definitions. */
+function TacticalEvidence({ game }: { game: MatchupGame }) {
 	const { away, home } = game.game;
-	const sentences = plainLanguageSentences(game);
 	return (
-		<div className="mt-3 border-t pt-3">
-			<h3 className="text-sm font-semibold">How their observed systems interact · statistical evidence</h3>
+		<div className="grid gap-3">
 			<Muted>
-				Observed team tendencies, not confirmed coaching instructions. Corsi includes blocked attempts; Fenwick excludes
-				them. MoneyPuck values are 5v5 L10 per 60.
+				How their observed systems interact · statistical evidence. Observed team tendencies, not confirmed coaching
+				instructions. Corsi includes blocked attempts; Fenwick excludes them. MoneyPuck values are 5v5 L10 per 60.
 			</Muted>
-			{sentences.length ? (
-				<p className="mt-2 text-sm">
-					<strong>In plain language.</strong> Over their last 10 games at 5-on-5, per 60 minutes: {sentences.join(" ")}
-				</p>
-			) : (
-				<Muted className="mt-2">A plain-language comparison needs verified 5-on-5 rates for both teams.</Muted>
-			)}
-			<TeamEvidence att={game.away_team?.l10} def={game.home_team?.l10} code={away} opponent={home} />
-			<TeamEvidence att={game.home_team?.l10} def={game.away_team?.l10} code={home} opponent={away} />
+			<div className="grid gap-3 md:grid-cols-2">
+				<TeamEvidence att={game.away_team?.l10} def={game.home_team?.l10} code={away} opponent={home} />
+				<TeamEvidence att={game.home_team?.l10} def={game.away_team?.l10} code={home} opponent={away} />
+			</div>
 			<Muted>
 				Potential player impact: attempts generated can support shots; attempts faced may create blocks. Individual
 				role, matchups and deployment need separate verified evidence before attributing a causal effect or projecting a
@@ -149,7 +143,17 @@ function TacticalAssessment({ game }: { game: MatchupGame }) {
 	);
 }
 
-/** Section 7: review interest, descriptive 5v5 verdict, notes, limitations and tactical evidence. */
+function assessmentHeadline(report: MatchupGame["matchup_assessment"] | undefined): string {
+	if (report?.status !== "descriptive_only") return "Insufficient verified team data for a directional assessment";
+	return report.lean
+		? `Recent 5v5 statistical lean: ${report.lean}`
+		: "No clear 5v5 advantage under current screening rules";
+}
+
+/**
+ * The quick read: descriptive 5v5 verdict and its notes in plain language,
+ * review interest with its reasons, pressure signals and tactical evidence.
+ */
 export function InterpretationSection({
 	feed,
 	game,
@@ -167,58 +171,80 @@ export function InterpretationSection({
 		...(game.tactical_signals?.home_attacking_away ?? []).map((text) => `${home}: ${text}`),
 	];
 	const interest = game.review_interest;
+	const sentences = plainLanguageSentences(game);
 	return (
-		<ResearchSection id="matchup-interpretation" title="Matchup interpretation · evidence-based, not a bet">
-			<div id="protected-interpretation" className="grid gap-3">
-				<div className="rounded-lg border bg-background/40 p-3">
-					<InterestBadge interest={interest} />
+		<section
+			id="matchup-interpretation"
+			aria-labelledby="matchup-interpretation-title"
+			className="flex flex-col gap-4.5 pt-1 pb-2"
+		>
+			<p className="text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">The quick read</p>
+			<h2
+				id="matchup-interpretation-title"
+				className="max-w-[640px] text-[28px] leading-tight font-bold tracking-tight"
+			>
+				{assessmentHeadline(report)}
+			</h2>
+			<div id="protected-interpretation" className="flex flex-col gap-4.5">
+				{notes.length ? (
+					<ul className="flex flex-col gap-3 text-[15px] leading-normal text-foreground/90">
+						{notes.map((note) => (
+							<li key={note} className="flex gap-3">
+								<span aria-hidden="true" className="mt-2 size-2 shrink-0 bg-brand" />
+								<span>{note}</span>
+							</li>
+						))}
+					</ul>
+				) : (
+					<Muted>No verified comparison notes available.</Muted>
+				)}
+				{sentences.length ? (
+					<p className="text-[15px] leading-relaxed text-soft-foreground">
+						<strong className="font-semibold text-foreground">In plain language.</strong> Over their last 10 games at
+						5-on-5, per 60 minutes: {sentences.join(" ")}
+					</p>
+				) : (
+					<Muted>A plain-language comparison needs verified 5-on-5 rates for both teams.</Muted>
+				)}
+				<Caveat>
+					{report?.limitations ? `${report.limitations} ` : ""}
+					Descriptive historical comparisons, not calibrated probabilities, odds analysis or betting advice.
+				</Caveat>
+				<div className="flex flex-col gap-2 border-t border-rule pt-4">
+					<div className="flex flex-wrap items-center gap-3">
+						<span className="text-sm font-semibold">Review interest</span>
+						<InterestBadge interest={interest} />
+					</div>
 					{interest?.reasons?.length ? (
-						<ul className="mt-2 list-disc pl-5 text-sm">
+						<ul className="list-disc pl-5 text-sm leading-relaxed text-foreground/90">
 							{interest.reasons.map((reason) => (
 								<li key={reason}>{reason}</li>
 							))}
 						</ul>
 					) : null}
-					<Muted className="mt-1">
+					<Muted>
 						Review priority only. No sportsbook prices, calibrated win probabilities or expected returns are implied.
 					</Muted>
 				</div>
-				<div className="rounded-lg border bg-background/40 p-3">
-					<strong className="text-sm">
-						{report?.status === "descriptive_only"
-							? report.lean
-								? `Recent 5v5 statistical lean: ${report.lean}`
-								: "No clear 5v5 advantage under current screening rules"
-							: "Insufficient verified team data for a directional assessment"}
-					</strong>
-					{notes.length ? (
-						<ul className="mt-1 list-disc pl-5 text-sm">
-							{notes.map((note) => (
-								<li key={note} className="my-1">
-									{note}
-								</li>
+				{signals.length ? (
+					<Disclosure summary="Offense-versus-defense pressure signals">
+						<ul className="list-disc pl-5 leading-relaxed">
+							{signals.map((signal) => (
+								<li key={signal}>{signal}</li>
 							))}
 						</ul>
-					) : (
-						<Muted>No verified comparison notes available.</Muted>
-					)}
-					{report?.limitations ? <Muted className="mt-1">{report.limitations}</Muted> : null}
-					{signals.length ? (
-						<Disclosure summary="Offense-versus-defense pressure signals" className="mt-2">
-							<ul className="list-disc pl-5">
-								{signals.map((signal) => (
-									<li key={signal}>{signal}</li>
-								))}
-							</ul>
-						</Disclosure>
-					) : null}
-					<TacticalAssessment game={game} />
-					{showCoaching ? <CoachIntelligence feed={feed} game={game} /> : null}
-					<Muted className="mt-3">
-						Descriptive historical comparisons, not calibrated probabilities, odds analysis or betting advice.
+					</Disclosure>
+				) : (
+					<Muted>
+						No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup
+						assessment.
 					</Muted>
-				</div>
+				)}
+				<Disclosure summary="Statistical evidence, team by team">
+					<TacticalEvidence game={game} />
+				</Disclosure>
+				{showCoaching ? <CoachIntelligence feed={feed} game={game} /> : null}
 			</div>
-		</ResearchSection>
+		</section>
 	);
 }
