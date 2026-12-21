@@ -29,22 +29,24 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	component: RootLayout,
 });
 
-const NAV_ANCHOR = "px-3 py-2.5 text-sm font-medium text-muted-foreground no-underline hover:text-foreground";
-const NAV_LINK = `${NAV_ANCHOR} data-[status=active]:font-semibold data-[status=active]:text-foreground`;
+const NAV_LINK =
+	"px-3 py-2.5 text-sm font-medium text-muted-foreground no-underline hover:text-foreground data-[status=active]:font-semibold data-[status=active]:text-foreground";
 
-/** Header links follow the slate day being viewed; elsewhere they lead to today's slate. */
+/** Header links keep the Eastern day being viewed; elsewhere they lead to today's pages. */
 function PrimaryNav() {
 	const { day } = useParams({ strict: false });
 	const slate = day ? ({ to: "/slate/$day", params: { day } } as const) : ({ to: "/" } as const);
+	const leads = day ? ({ to: "/leads/$day", params: { day } } as const) : ({ to: "/leads" } as const);
+	const record = day ? ({ to: "/track-record/$day", params: { day } } as const) : ({ to: "/track-record" } as const);
 	return (
 		<nav aria-label="Primary" className="flex flex-1 flex-wrap gap-1">
 			<Link {...slate} search={{}} className={NAV_LINK} activeOptions={{ includeSearch: false }}>
 				Slate
 			</Link>
-			<Link {...slate} search={{}} hash="section-shortlist" className={NAV_ANCHOR}>
+			<Link {...leads} search={{}} className={NAV_LINK} activeOptions={{ includeSearch: false }}>
 				Player leads
 			</Link>
-			<Link {...slate} search={{}} hash="section-validation" className={NAV_ANCHOR}>
+			<Link {...record} className={NAV_LINK}>
 				Track record
 			</Link>
 			<Link to="/observatory" className={NAV_LINK}>

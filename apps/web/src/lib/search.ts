@@ -24,8 +24,6 @@ const text = z
 export const slateSearchSchema = z.object({
 	game: optionalGameId,
 	market: marketFilter.default("all"),
-	min: minimum.default(6),
-	shortlistMarket: marketFilter.default("all"),
 	team: z
 		.string()
 		.regex(/^(both|[A-Z]{2,4})$/)
@@ -44,8 +42,6 @@ export type SlateSearch = z.infer<typeof slateSearchSchema>;
 /** Default values, stripped from URLs so a bare `/slate/<day>` stays bare. */
 export const SLATE_SEARCH_DEFAULTS = {
 	market: "all",
-	min: 6,
-	shortlistMarket: "all",
 	team: "both",
 	playerMin: 6,
 	sort: "l10",
@@ -54,6 +50,15 @@ export const SLATE_SEARCH_DEFAULTS = {
 	tab: "overview",
 	lens: "l10",
 } as const satisfies Omit<SlateSearch, "game">;
+
+/** Player-leads page filters: research event and historical L10 minimum. */
+export const leadsSearchSchema = z.object({
+	market: marketFilter.default("all"),
+	min: minimum.default(6),
+});
+export type LeadsSearch = z.infer<typeof leadsSearchSchema>;
+
+export const LEADS_SEARCH_DEFAULTS = { market: "all", min: 6 } as const satisfies LeadsSearch;
 
 export const observatorySearchSchema = z.object({
 	a: z

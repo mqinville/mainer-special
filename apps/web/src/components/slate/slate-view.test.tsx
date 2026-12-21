@@ -8,9 +8,12 @@ import {
 } from "@mainer/core/schemas/derived";
 import { renderToString } from "react-dom/server";
 import type { SlateDocument, SlatePageData } from "#/lib/documents";
-import { type SlateSearch, slateSearchSchema } from "#/lib/search";
-import { NO_RESEARCH_MESSAGE, SlateView } from "./slate-view";
+import { type LeadsSearch, leadsSearchSchema, type SlateSearch, slateSearchSchema } from "#/lib/search";
+import { NO_RESEARCH_MESSAGE } from "./day-page";
+import { LeadsView } from "./leads-view";
+import { SlateView } from "./slate-view";
 import { HOBBY_BANNER, REVIEW_ONLY_BANNER } from "./status";
+import { TrackRecordView } from "./track-record-view";
 
 const DAY = "2026-12-13";
 const hobby = HobbyBriefingSchema.parse(loadExpected(fixtureDir(DAY), "hobby_briefing"));
@@ -54,6 +57,22 @@ function render(data: SlatePageData, search: Partial<SlateSearch> = {}): string 
 	).replaceAll("<!-- -->", "");
 }
 
+function renderLeads(data: SlatePageData, search: Partial<LeadsSearch> = {}): string {
+	return renderToString(
+		<LeadsView
+			data={data}
+			search={{ ...leadsSearchSchema.parse({}), ...search }}
+			onSearch={() => {}}
+			onInspect={() => {}}
+			onDay={() => {}}
+		/>,
+	).replaceAll("<!-- -->", "");
+}
+
+function renderTrackRecord(data: SlatePageData): string {
+	return renderToString(<TrackRecordView data={data} onDay={() => {}} />).replaceAll("<!-- -->", "");
+}
+
 /** Port of build_current_slate_review: official matchups only, nothing else sourced. */
 function reviewOnlyFeed(): MatchupFeed {
 	const source = pregame.games[0];
@@ -84,9 +103,9 @@ function reviewOnlyFeed(): MatchupFeed {
 const CBJ_NYR = 2026020528;
 
 describe("Slate render", () => {
-	test("hobby landing renders status, games, leads, track record and provenance in order", () => {
+	test("hobby landing renders status, games and provenance in order", () => {
 		const html = render(pageData(hobbyDocument(hobby)));
-		const ids = ["feed-status", "section-slate", "section-shortlist", "section-validation", "build-provenance"];
+		const ids = ["feed-status", "section-slate", "build-provenance"];
 		const positions = ids.map((id) => html.indexOf(`id="${id}"`));
 		expect(positions.every((position) => position >= 0)).toBe(true);
 		expect([...positions].sort((a, b) => a - b)).toEqual(positions);
@@ -97,8 +116,10 @@ describe("Slate render", () => {
 		expect(html).toContain("MoneyPuck.com");
 		expect(html).toContain("noncommercial");
 		expect(html).toContain("not a betting recommendation");
-		// The landing never renders matchup sections.
+		// Matchup sections, leads and the track record live on their own pages.
 		expect(html).not.toContain('id="section-player-intelligence"');
+		expect(html).not.toContain('id="section-shortlist"');
+		expect(html).not.toContain('id="section-validation"');
 	});
 
 	test("game cards show stored review interest, its first reason and lead counts", () => {
@@ -205,7 +226,6 @@ describe("Slate render", () => {
 		expect(html).toContain("data-empty-slate");
 		expect(html).toContain("No official NHL games for this Eastern date at data collection time.");
 		expect(html).not.toContain('id="lineups"');
-		expect(html).toContain('id="section-validation"');
 	});
 
 	test("a day without research renders the explicit state with links to stored days", () => {
@@ -227,10 +247,59 @@ describe("Slate render", () => {
 		const html = render({ ...pageData(hobbyDocument(noGames), "2026-11-20"), today: DAY });
 		expect(html).toContain("Not today&#x27;s slate");
 	});
+});
+
+describe("Player leads render", () => {
+	test("renders status, the shortlist and provenance in order, without games or track record", () => {
+		const html = renderLeads(pageData(hobbyDocument(hobby)));
+		const ids = ["feed-status", "section-shortlist", "build-provenance"];
+		const positions = ids.map((id) => html.indexOf(`id="${id}"`));
+		expect(positions.every((position) => position >= 0)).toBe(true);
+		expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+		expect(html).toContain("6 / 6 candidates");
+		expect(html).toContain("MoneyPuck.com");
+		expect(html).not.toContain('id="section-slate"');
+		expect(html).not.toContain('id="section-validation"');
+	});
 
 	test("filters come from the URL: shortlist market and L10 minimum", () => {
-		const html = render(pageData(hobbyDocument(hobby)), { shortlistMarket: "sog2", min: 10 });
+		const html = renderLeads(pageData(hobbyDocument(hobby)), { market: "sog2", min: 10 });
 		expect(html).toContain("1 / 6 candidates");
+	});
+
+	test("review-only warning stays on the leads page", () => {
+		const document: SlateDocument = {
+			kind: "pregame",
+			documentId: 2,
+			updatedAt: "2026-12-13T23:00:00+00:00",
+			feed: reviewOnlyFeed(),
+			hobby: null,
+		};
+		expect(renderLeads(pageData(document))).toContain(REVIEW_ONLY_BANNER);
+	});
+
+	test("a day without research links to stored days' leads", () => {
+		const html = renderLeads(pageData(null, "2026-10-01"));
+		expect(html).toContain(NO_RESEARCH_MESSAGE);
+		expect(html).toContain('href="/leads/2026-12-13"');
+		expect(html).toContain('href="/leads/2026-09-30"');
+	});
+});
+
+describe("Track record render", () => {
+	test("renders the screening audit with its date strip and attribution", () => {
+		const html = renderTrackRecord(pageData(hobbyDocument(hobby)));
+		expect(html).toContain('id="section-validation"');
+		expect(html).toContain(`audit through ${backtest.through_date}`);
+		expect(html).toContain('href="/track-record/2026-12-12"');
+		expect(html).toContain("MoneyPuck.com");
+		expect(html).not.toContain('id="section-shortlist"');
+	});
+
+	test("renders the audit even on a day without stored research", () => {
+		const html = renderTrackRecord(pageData(null, "2026-10-01"));
+		expect(html).toContain('id="section-validation"');
+		expect(html).not.toContain(NO_RESEARCH_MESSAGE);
 	});
 });
 
@@ -239,8 +308,6 @@ describe("Slate search params", () => {
 		expect(
 			slateSearchSchema.parse({
 				market: "bogus",
-				min: 42,
-				shortlistMarket: 7,
 				game: "x",
 				sort: "?",
 				tab: "nope",
@@ -249,8 +316,6 @@ describe("Slate search params", () => {
 		).toEqual({
 			game: undefined,
 			market: "all",
-			min: 6,
-			shortlistMarket: "all",
 			team: "both",
 			playerMin: 6,
 			sort: "l10",
@@ -265,11 +330,14 @@ describe("Slate search params", () => {
 		const search = {
 			game: 2026020528,
 			market: "blocks2",
-			min: 8,
-			shortlistMarket: "points1",
 			tab: "stats",
 			lens: "l5",
 		};
 		expect(slateSearchSchema.parse(search)).toMatchObject(search);
+	});
+
+	test("leads filters fall back to defaults and round-trip", () => {
+		expect(leadsSearchSchema.parse({ market: 7, min: 42 })).toEqual({ market: "all", min: 6 });
+		expect(leadsSearchSchema.parse({ market: "points1", min: "8" })).toEqual({ market: "points1", min: 8 });
 	});
 });

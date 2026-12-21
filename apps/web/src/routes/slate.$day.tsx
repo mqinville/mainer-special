@@ -1,20 +1,15 @@
-import { isIsoDay } from "@mainer/core/time";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import type { DayLinkProps } from "#/components/slate/day-link";
 import { SlateView } from "#/components/slate/slate-view";
+import { dayParams } from "#/lib/day-route";
 import { SLATE_SEARCH_DEFAULTS, type SlateSearch, slateSearchSchema } from "#/lib/search";
 import { slateQuery } from "#/server/research.functions";
 
 export const Route = createFileRoute("/slate/$day")({
 	validateSearch: slateSearchSchema,
 	search: { middlewares: [stripSearchParams(SLATE_SEARCH_DEFAULTS)] },
-	params: {
-		parse: ({ day }) => {
-			if (!isIsoDay(day)) throw notFound();
-			return { day };
-		},
-	},
+	params: dayParams,
 	loader: ({ context, params }) => context.queryClient.ensureQueryData(slateQuery(params.day)),
 	head: ({ params }) => ({ meta: [{ title: `Mainer Special | Matchups ${params.day}` }] }),
 	component: SlatePage,

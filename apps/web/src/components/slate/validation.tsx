@@ -22,8 +22,8 @@ export function ValidationSection({ report, error }: { report: BacktestReport | 
 	return (
 		<ResearchSection
 			id="section-validation"
-			title="Track record"
-			description="Prospective screening audit: frozen pregame shortlists checked against verified final games."
+			title="Screening audit"
+			description="Frozen pregame shortlists checked against verified final games."
 			aside={
 				<Badge variant="secondary" className="px-2.5 py-1">
 					Historical outcomes only
