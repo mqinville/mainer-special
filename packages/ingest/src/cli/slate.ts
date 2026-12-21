@@ -22,7 +22,7 @@ import {
 } from "../persist.ts";
 import { cliSetup, executeRun, promotionOutcome, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
-const DEFAULT_COACHING_LIBRARY = "data/verified_coaching_library.json";
+const DEFAULT_COACHING_LIBRARY = "packages/ingest/data/verified_coaching_library.json";
 
 /** The hand-curated repo file stays the source of truth; replay defaults to the fixture's recorded copy. */
 function coachingLibraryPath(explicit: string | undefined, replayDir: string | undefined): string {

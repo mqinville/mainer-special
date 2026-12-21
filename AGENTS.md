@@ -34,7 +34,7 @@ flowchart LR
 - `packages/ingest` implements the real fetcher (`src/http.ts`: legacy UA, 35 s timeout, 14 MB cap, 429 backoff, per-run URL cache, optional `GITHUB_TOKEN` for api.github.com only, every response recorded to `source_fetches` with sha256) and the CLIs:
   - `ingest:snapshot` = pipeline A up to research: collector snapshot + normalized logs → audit → pregame research (promoted as kind `pregame`).
   - `ingest:backtest` = freeze today's first pregame shortlist (insert-only) and settle earlier days from OFF/FINAL boxscores.
-  - `ingest:slate` = pipeline B: full Eastern slate, prior-day history cutoff, rosters, observed lineups, assets, coaching (from `data/verified_coaching_library.json`), shortlist, hobby briefing (promoted as kind `hobby`).
+  - `ingest:slate` = pipeline B: full Eastern slate, prior-day history cutoff, rosters, observed lineups, assets, coaching (from `packages/ingest/data/verified_coaching_library.json`), shortlist, hobby briefing (promoted as kind `hobby`).
   - All take `--day` (default `slateDay(now)`) and `--replay <fixture dir>` (offline, frozen clock).
   - **`docs/INGESTION.md` is the ingest reference**: what each CLI reads and writes, run order (`backtest` needs that day's promoted `pregame` research), timing (snapshot/backtest before puck drop; freezes are permanent), the stdout summary and `ingest_runs`/`source_fetches`, and the scratch-database test recipe. Update it when CLI behavior, flags, tables or schedules change.
   - Production ingest runs on GitHub-hosted runners against Supabase cloud (session pooler URL in the `DATABASE_URL` secret). The local Supabase is for development and tests only; the production URL lives in a git-ignored `.env.cloud`, never in `.env` or a commit.
@@ -171,7 +171,7 @@ node scripts/test_hobby_sites.mjs
 - `src/backtest.py`: `freeze()` writes the pregame archive with mode `"x"`; `report()` settles results.
 - `src/shortlist.py` / `packages/core/src/shortlist.ts`: at most 8 picks, 2 per game, 3 per market, 1 per player.
 - `src/audit.py`: uses `assert` (vanishes under `python -O`); the TS port throws `AuditAssertionError` instead.
-- `data/verified_coaching_library.json`: **hand-curated** and still the source of truth for both stacks (`ingest:slate` upserts it into `coaching_reviews`). Reviews expire after 7 days.
+- `packages/ingest/data/verified_coaching_library.json`: **hand-curated** and still the source of truth for both stacks (`ingest:slate` upserts it into `coaching_reviews`). Reviews expire after 7 days.
 
 ## Runtime/Tooling Preferences
 - TypeScript: Bun (runtime, package manager, `bun test`), TanStack Start + React, Drizzle + postgres-js, Zod, Biome. No deployment adapter yet; the app builds and runs under Bun locally.

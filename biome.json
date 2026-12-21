@@ -11,6 +11,7 @@
 			"!apps/web/src/styles.css",
 			"!packages/db/drizzle/meta",
 			"!packages/core/fixtures/20*",
+			"!packages/ingest/data",
 			"!**/.output",
 			"!**/dist"
 		]

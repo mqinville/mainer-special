@@ -12,7 +12,7 @@ flowchart LR
     nhl[NHL api-web<br/>score, schedule, boxscore, roster, logos]
     dh[daily.hockey<br/>observed lines]
   end
-  lib[data/verified_coaching_library.json]
+  lib[packages/ingest/data/verified_coaching_library.json]
   sources --> snap[ingest:snapshot] & slate[ingest:slate]
   lib --> slate
   snap -->|promoted pregame research| bt[ingest:backtest]
@@ -43,7 +43,7 @@ Every run also writes:
 - **Slate** can run several times a day (11:47, 15:47 and 18:47 UTC). Each refresh replaces the stored briefing only if its coverage keys are a superset of the stored ones. Otherwise the run ends `partial` and logs `kept existing richer research: …`.
 
 ### Flags
-All three CLIs take `--day YYYY-MM-DD` (an America/Toronto slate day; defaults to today in Eastern time) and `--replay <fixture dir>`. `ingest:snapshot` also takes `--season <start year>` and `--as-of <day>`. `ingest:slate` also takes `--coaching-library <path>`; the default is `data/verified_coaching_library.json`, or the fixture's recorded copy under `--replay`.
+All three CLIs take `--day YYYY-MM-DD` (an America/Toronto slate day; defaults to today in Eastern time) and `--replay <fixture dir>`. `ingest:snapshot` also takes `--season <start year>` and `--as-of <day>`. `ingest:slate` also takes `--coaching-library <path>`; the default is `packages/ingest/data/verified_coaching_library.json` (resolved from the repo root, where the `bun run` scripts execute), or the fixture's recorded copy under `--replay`.
 
 ## Environment
 - `DATABASE_URL` (required). It is server-only. Bun loads `.env` automatically. Local Supabase: `postgresql://postgres:postgres@127.0.0.1:55322/postgres`.
