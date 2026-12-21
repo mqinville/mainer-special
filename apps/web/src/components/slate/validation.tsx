@@ -23,7 +23,6 @@ export function ValidationSection({ report, error }: { report: BacktestReport | 
 		<ResearchSection
 			id="section-validation"
 			title="Screening audit"
-			description="Frozen pregame shortlists checked against verified final games."
 			aside={
 				<Badge variant="secondary" className="px-2.5 py-1">
 					Historical outcomes only
@@ -58,10 +57,7 @@ function ValidationBody({ report }: { report: BacktestReport }) {
 	const entries = report.entries.slice(-30).reverse();
 	return (
 		<>
-			<Muted>
-				Frozen pregame selections are compared with independently verified final-game records. No odds, calibrated
-				probabilities or profitability claims. Audit through {report.through_date}.
-			</Muted>
+			<Muted>Audit through {report.through_date}. No odds, calibrated probabilities or profitability claims.</Muted>
 			<div className="my-3 grid grid-cols-2 gap-2.5 md:grid-cols-4">
 				{grid.map(([label, value]) => (
 					<StatTile key={label} label={label} className="bg-card">

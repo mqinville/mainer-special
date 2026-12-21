@@ -9,7 +9,7 @@ const TrackRecordDayLink = anchorDayLink("track-record");
 
 /** The track-record page: the latest prospective screening audit through one Eastern date. */
 export function TrackRecordView({ data, onDay, DayLink = TrackRecordDayLink }: DayPageViewProps) {
-	const { day, backtest } = data;
+	const { day } = data;
 	return (
 		<div className="flex flex-col gap-7 pt-4">
 			<DayHeading
@@ -20,14 +20,10 @@ export function TrackRecordView({ data, onDay, DayLink = TrackRecordDayLink }: D
 						Track <em className="text-brand italic">record</em>
 					</>
 				}
-				summary={
-					backtest
-						? `Frozen pregame leads checked against final games · audit through ${backtest.through_date}`
-						: undefined
-				}
+				summary="Frozen pregame player leads checked against independently verified final games."
 			/>
 			<DateStrip day={day} today={data.today} availableDays={data.availableDays} onDay={onDay} DayLink={DayLink} />
-			<ValidationSection report={backtest} error={data.backtestError} />
+			<ValidationSection report={data.backtest} error={data.backtestError} />
 			<DataDisclaimer />
 		</div>
 	);

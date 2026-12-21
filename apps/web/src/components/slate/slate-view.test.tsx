@@ -290,7 +290,7 @@ describe("Track record render", () => {
 	test("renders the screening audit with its date strip and attribution", () => {
 		const html = renderTrackRecord(pageData(hobbyDocument(hobby)));
 		expect(html).toContain('id="section-validation"');
-		expect(html).toContain(`audit through ${backtest.through_date}`);
+		expect(html).toContain(`Audit through ${backtest.through_date}.`);
 		expect(html).toContain('href="/track-record/2026-12-12"');
 		expect(html).toContain("MoneyPuck.com");
 		expect(html).not.toContain('id="section-shortlist"');

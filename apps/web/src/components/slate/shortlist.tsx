@@ -34,7 +34,7 @@ export function ShortlistSection({
 	return (
 		<ResearchSection
 			id="section-shortlist"
-			title="Player leads across the slate"
+			title="Shortlist"
 			description="Players who hit these marks in most of their recent games. How often it happened, not the odds it happens tonight."
 			aside={
 				feed.games.length ? (
