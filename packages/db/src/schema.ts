@@ -256,7 +256,7 @@ export const lineupObservations = pgTable(
 	(t) => [primaryKey({ columns: [t.slateDay, t.team, t.unit] })],
 ).enableRLS();
 
-/** data/verified_coaching_library.json reviews (hand-curated; expire after 7 days at read time). */
+/** packages/ingest/data/verified_coaching_library.json reviews (hand-curated; expire after 7 days at read time). */
 export const coachingReviews = pgTable(
 	"coaching_reviews",
 	{

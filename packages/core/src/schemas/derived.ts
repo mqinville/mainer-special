@@ -499,7 +499,7 @@ export const CoachingProfilesSchema = loose({
 });
 export type CoachingProfiles = z.infer<typeof CoachingProfilesSchema>;
 
-/** data/verified_coaching_library.json (hand-curated). */
+/** packages/ingest/data/verified_coaching_library.json (hand-curated). */
 export const CoachingLibrarySchema = loose({
 	reviewed_on: z.string().optional(),
 	source_policy: z.string().optional(),

@@ -2,8 +2,15 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PregameArchiveSchema } from "@mainer/core/schemas/derived";
-import { legacyArchiveFiles, readLegacyJson } from "../src/import-legacy.ts";
+import {
+	AuditReportSchema,
+	BacktestReportSchema,
+	CoachingLibrarySchema,
+	CollectorSnapshotSchema,
+	MatchupFeedSchema,
+	PregameArchiveSchema,
+} from "@mainer/core/schemas/derived";
+import { DEFAULT_DATA_DIR, LEGACY_FILES, legacyArchiveFiles, readLegacyJson } from "../src/import-legacy.ts";
 import { archive, candidate } from "./fixtures.ts";
 
 describe("Legacy file discovery", () => {
@@ -36,5 +43,24 @@ describe("Legacy file discovery", () => {
 		const loaded = await readLegacyJson(PregameArchiveSchema, join(dir, "pregame_archive", "1999-01-01.json"));
 		expect(loaded?.candidates).toHaveLength(1);
 		await expect(readLegacyJson(PregameArchiveSchema, join(dir, "broken.json"))).rejects.toThrow("schema issue");
+	});
+});
+
+describe("Frozen legacy-data directory", () => {
+	const frozen = join(import.meta.dir, "..", "..", "..", DEFAULT_DATA_DIR);
+
+	test("holds every file the default import reads, schema valid", async () => {
+		const read = {
+			snapshot: await readLegacyJson(CollectorSnapshotSchema, join(frozen, LEGACY_FILES.snapshot)),
+			audit: await readLegacyJson(AuditReportSchema, join(frozen, LEGACY_FILES.audit)),
+			matchups: await readLegacyJson(MatchupFeedSchema, join(frozen, LEGACY_FILES.matchups)),
+			backtest: await readLegacyJson(BacktestReportSchema, join(frozen, LEGACY_FILES.backtest)),
+			coaching: await readLegacyJson(CoachingLibrarySchema, join(frozen, LEGACY_FILES.coaching)),
+		};
+		for (const [name, value] of Object.entries(read))
+			expect({ name, present: value !== null }).toEqual({ name, present: true });
+		const archives = await legacyArchiveFiles(frozen);
+		expect(archives.length).toBeGreaterThan(0);
+		for (const file of archives) expect(await readLegacyJson(PregameArchiveSchema, file)).not.toBeNull();
 	});
 });

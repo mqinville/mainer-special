@@ -1,10 +1,11 @@
 /**
- * Idempotent import of the legacy `data/` files so audit history continues in
+ * Idempotent import of the frozen legacy `legacy-data/` files (the former
+ * Python pipeline's committed `data/` history) so audit history continues in
  * Postgres. Re-running never duplicates rows: documents dedupe on their
  * natural keys, existing pregame archive days are never touched, and a
  * backtest report with identical content is not stored twice.
  *
- * Usage: bun run db:import [--data-dir data]
+ * Usage: bun run db:import [--data-dir legacy-data]
  */
 import { readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -36,6 +37,8 @@ import {
 	upsertCoachingLibrary,
 } from "./repo.ts";
 
+/** Frozen copy of the legacy `data/` history, relative to the repo root. Never written again. */
+export const DEFAULT_DATA_DIR = "legacy-data";
 export const ARCHIVE_FILE = /^\d{4}-\d{2}-\d{2}\.json$/;
 export const SETTLEMENT_NOTE =
 	"Legacy backtest_results.json keeps only the last 150 settled entries; older settlements are not recoverable from it.";
@@ -171,7 +174,7 @@ export async function importLegacy(db: Db, runId: string, dataDir: string): Prom
 
 function dataDirArg(argv: string[]): string {
 	const index = argv.indexOf("--data-dir");
-	if (index === -1) return "data";
+	if (index === -1) return DEFAULT_DATA_DIR;
 	const value = argv[index + 1];
 	if (!value || value.startsWith("--")) throw new Error("--data-dir requires a path");
 	return value;

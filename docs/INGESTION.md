@@ -12,7 +12,7 @@ flowchart LR
     nhl[NHL api-web<br/>score, schedule, boxscore, roster, logos]
     dh[daily.hockey<br/>observed lines]
   end
-  lib[data/verified_coaching_library.json]
+  lib[packages/ingest/data/verified_coaching_library.json]
   sources --> snap[ingest:snapshot] & slate[ingest:slate]
   lib --> slate
   snap -->|promoted pregame research| bt[ingest:backtest]
@@ -23,11 +23,11 @@ flowchart LR
 
 There are three CLIs in `packages/ingest/src/cli/`. Each one opens one `ingest_runs` row, fetches through `packages/ingest/src/http.ts`, runs a pure pipeline from `packages/core`, and writes through `packages/db/src/repo.ts` and `packages/ingest/src/persist.ts`.
 
-|Command|Ports (legacy)|Reads|Writes|
-|---|---|---|---|
-|`bun run ingest:snapshot`|`src.collect` → `src.audit` → `src.matchups`|GitHub CSV listings + skater/goalie CSVs, MoneyPuck team and skater CSVs, NHL score/schedule/boxscores|`collector_snapshots`, `audit_reports`, `matchup_research` (mode `pregame`, promoted to `research_current` kind `pregame`), `skater_game_logs`, `goalie_game_logs`, `team_game_5v5`, `games`, `team_boxscore_games`, `player_boxscore_usage`, `player_situational_toi`|
-|`bun run ingest:backtest`|`src.backtest`|today's promoted `pregame` research and its collector snapshot from the DB; NHL boxscores for earlier archived games|`pregame_archive` + `pregame_candidates` (insert-only, first freeze wins), `settlements`, `backtest_reports`, `verified_final_games`, boxscore tables|
-|`bun run ingest:slate`|`scripts.collect_hobby_slate` + `build_hobby_briefing`|same sources as snapshot (history cut at the prior day), NHL rosters, daily.hockey lines, NHL logos, the coaching library file|`coaching_reviews`, `collector_snapshots`, `matchup_research` (mode `full_slate`, not promoted), `games`, `rosters`, `lineup_observations`, boxscore and situational tables, `hobby_briefings` (promoted to `research_current` kind `hobby`)|
+|Command|Reads|Writes|
+|---|---|---|
+|`bun run ingest:snapshot`|GitHub CSV listings + skater/goalie CSVs, MoneyPuck team and skater CSVs, NHL score/schedule/boxscores|`collector_snapshots`, `audit_reports`, `matchup_research` (mode `pregame`, promoted to `research_current` kind `pregame`), `skater_game_logs`, `goalie_game_logs`, `team_game_5v5`, `games`, `team_boxscore_games`, `player_boxscore_usage`, `player_situational_toi`|
+|`bun run ingest:backtest`|today's promoted `pregame` research and its collector snapshot from the DB; NHL boxscores for earlier archived games|`pregame_archive` + `pregame_candidates` (insert-only, first freeze wins), `settlements`, `backtest_reports`, `verified_final_games`, boxscore tables|
+|`bun run ingest:slate`|same sources as snapshot (history cut at the prior day), NHL rosters, daily.hockey lines, NHL logos, the coaching library file|`coaching_reviews`, `collector_snapshots`, `matchup_research` (mode `full_slate`, not promoted), `games`, `rosters`, `lineup_observations`, boxscore and situational tables, `hobby_briefings` (promoted to `research_current` kind `hobby`)|
 
 Every run also writes:
 - `ingest_runs`: kind, slate day, `offline` (replay), args, the summary JSON, final status (`running` → `succeeded` | `partial` | `failed`) and the error text.
@@ -36,14 +36,14 @@ Every run also writes:
 ### Ordering and dependencies
 - `ingest:backtest` needs a promoted `pregame` research row for the same day. Run `ingest:snapshot` first, or it fails with `No promoted pregame research stored for <day>; run ingest:snapshot first`.
 - `ingest:slate` is self-contained. It builds its own prior-day snapshot and full-slate research.
-- Run `bun run db:import` once on a fresh database before the first live backtest. Otherwise the backtest report starts with no legacy archive days.
+- Run `bun run db:import` once on a fresh database before the first live backtest. It loads the frozen pre-cutover history from `legacy-data/` (snapshot, audit, matchups, backtest report, pregame archives, coaching library as of cutover; `--data-dir <path>` overrides). Otherwise the backtest report starts with no legacy archive days.
 
 ### Timing
 - **Snapshot and backtest belong in the morning**, before the first puck drop (the schedule is 13:00 UTC = 08:00 EST / 09:00 EDT). Pregame research keeps only games still in `FUT`/`PRE` state. After the games start, `games_upcoming` is `0`, so the backtest has nothing to freeze (`new_archive: null`). Freezing is permanent: the day's first freeze wins and cannot be redone.
 - **Slate** can run several times a day (11:47, 15:47 and 18:47 UTC). Each refresh replaces the stored briefing only if its coverage keys are a superset of the stored ones. Otherwise the run ends `partial` and logs `kept existing richer research: …`.
 
 ### Flags
-All three CLIs take `--day YYYY-MM-DD` (an America/Toronto slate day; defaults to today in Eastern time) and `--replay <fixture dir>`. `ingest:snapshot` also takes `--season <start year>` and `--as-of <day>`. `ingest:slate` also takes `--coaching-library <path>`; the default is `data/verified_coaching_library.json`, or the fixture's recorded copy under `--replay`.
+All three CLIs take `--day YYYY-MM-DD` (an America/Toronto slate day; defaults to today in Eastern time) and `--replay <fixture dir>`. `ingest:snapshot` also takes `--season <start year>` and `--as-of <day>`. `ingest:slate` also takes `--coaching-library <path>`; the default is `packages/ingest/data/verified_coaching_library.json` (resolved from the repo root, where the `bun run` scripts execute), or the fixture's recorded copy under `--replay`.
 
 ## Environment
 - `DATABASE_URL` (required). It is server-only. Bun loads `.env` automatically. Local Supabase: `postgresql://postgres:postgres@127.0.0.1:55322/postgres`.
@@ -98,7 +98,7 @@ Pregame archive rows are immutable. **Never test against the database you keep.*
 
 ```bash
 # 1. Offline: no network, no database
-bun test                                   # unit + golden parity (TS output == Python output on recorded days)
+bun test                                   # unit + golden parity (TS output == frozen legacy baselines on recorded days)
 bun test packages/core/test/golden
 
 # 2. Scratch database
@@ -126,4 +126,4 @@ The `2026-11-20` fixture records only the NHL score response, so only `ingest:sl
 To reset the main local database instead: `bunx supabase db reset && bun run db:migrate && bun run db:import`.
 
 ## Fixtures
-`packages/core/fixtures/<day>/` holds `manifest.json` (URL → recorded response), `responses/*.gz`, `inputs/` (for example, the coaching library as recorded) and `expected/*.json.gz` (Python pipeline output over the same bytes). Record a new day with `python3 packages/core/fixtures/record.py record --day YYYY-MM-DD [--no-game]` (needs network). Under replay the clock is frozen at `recorded_at_utc` and politeness sleeps are skipped.
+`packages/core/fixtures/<day>/` holds `manifest.json` (URL → recorded response), `responses/*.gz`, `inputs/` (for example, the coaching library as recorded) and `expected/*.json.gz` (the legacy Python pipeline's output over the same bytes). The two recorded days (`2026-12-13`, `2026-11-20`) are **frozen parity baselines**: the recorder replayed the Python pipeline, which was removed at cutover, so no new day can be recorded. Under replay the clock is frozen at `recorded_at_utc` and politeness sleeps are skipped.
