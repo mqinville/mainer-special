@@ -6,6 +6,7 @@
 import { canonical, TEAMS } from "@mainer/core/collect";
 import { readCsvBytes } from "@mainer/core/csv";
 import { toiMinutes } from "@mainer/core/deployment";
+import { typedErrorText } from "@mainer/core/errors";
 import { decodeText } from "@mainer/core/fetcher";
 import { officialGames } from "@mainer/core/official-slate";
 import { matchPlayerIdentities } from "@mainer/core/player-identity";
@@ -474,14 +475,17 @@ export async function persistCapturedBoxscores(
 	return { boxscores, usage: usageCount };
 }
 
+export interface PlayerIdentityCounts {
+	mapped: number;
+	unmatched: number;
+	without_boxscore: number;
+}
+
 /**
  * Rebuilds `player_identity` from every stored game log and boxscore, so a
  * mapping that later games contradict disappears. Unmatched players get no row.
  */
-export async function refreshPlayerIdentity(
-	db: Db,
-	log: (line: string) => void,
-): Promise<{ mapped: number; unmatched: number; without_boxscore: number }> {
+export async function refreshPlayerIdentity(db: Db, log: (line: string) => void): Promise<PlayerIdentityCounts> {
 	return db.transaction(async (tx) => {
 		await tx.execute(sql`LOCK TABLE ${playerIdentity} IN EXCLUSIVE MODE`);
 		const skaters = await tx
@@ -531,6 +535,25 @@ export async function refreshPlayerIdentity(
 		}
 		return { mapped, unmatched: unmatched.length, without_boxscore };
 	});
+}
+
+/**
+ * `refreshPlayerIdentity` for the CLIs: a failure is logged and reported, never
+ * thrown, because a failed snapshot step would skip that day's pregame freeze.
+ * The refresh is one transaction, so the previous map stays in place.
+ */
+export async function playerIdentityOutcome(
+	db: Db,
+	log: (line: string) => void,
+): Promise<PlayerIdentityCounts | { status: "unavailable"; error: string }> {
+	try {
+		return await refreshPlayerIdentity(db, log);
+	} catch (error) {
+		// Drizzle wraps the database's own message in `cause`.
+		const reason = typedErrorText(error instanceof Error && error.cause ? error.cause : error, 500);
+		log(`Player identity: refresh failed, keeping the previous map: ${reason}`);
+		return { status: "unavailable", error: reason };
+	}
 }
 
 /** Every captured `moneypuck_skater_csv` body → player_situational_toi (5on5/5on4 only). */

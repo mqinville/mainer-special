@@ -90,13 +90,13 @@ Each CLI prints progress and diagnostics on stderr and **one JSON summary line o
 
 |Field|Meaning|
 |---|---|
-|`status`|`succeeded`; `partial` (finished, but promotion refused by the non-degrading rule); `failed` (gate, audit, missing prerequisite or crash; see stderr / `ingest_runs.error`)|
+|`status`|`succeeded`; `partial` (finished, but promotion refused by the non-degrading rule or the `player_identity` refresh failed); `failed` (gate, audit, missing prerequisite or crash; see stderr / `ingest_runs.error`)|
 |`publishable`, `money_teams_ok`, `player_count`|snapshot gate: at least 100 players and at least 28 MoneyPuck teams|
 |`audit_passed`|data-quality audit (`AuditAssertionError` → `failed`)|
 |`games_upcoming`, `research_promoted`|pregame research for the day|
 |`new_archive`, `resolved`, `pending`, `unverified`|backtest freeze and settlement|
 |`briefing_promoted`, `quality`, `lineup_teams_missing`|hobby briefing coverage|
-|`player_identity`|`mapped`; `unmatched` (played in a stored boxscore but no unambiguous match, names on stderr); `without_boxscore` (none of their games has a stored boxscore yet)|
+|`player_identity`|`mapped`; `unmatched` (played in a stored boxscore but no unambiguous match, names on stderr); `without_boxscore` (none of their games has a stored boxscore yet). If the refresh failed: `status` `unavailable` and `error`; the previous map is kept and the next run rebuilds it|
 |`fetches`, `replay_misses`|URLs fetched; under `--replay`, URLs the fixture did not record (must be `0`)|
 
 ```sql

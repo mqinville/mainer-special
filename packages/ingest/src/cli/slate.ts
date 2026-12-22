@@ -19,7 +19,7 @@ import {
 	persistGames,
 	persistLineups,
 	persistRosters,
-	refreshPlayerIdentity,
+	playerIdentityOutcome,
 } from "../persist.ts";
 import { cliSetup, executeRun, promotionOutcome, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
@@ -87,9 +87,9 @@ async function slateRun(run: RunHandle, day: string, coachingLibrary: CoachingLi
 
 	const promotion = await promotionOutcome(() => saveHobbyBriefing(db, runId, briefing), log);
 	summary.briefing_promoted = promotion.promoted;
-	// The briefing does not use the map: a failed refresh fails the run, never the briefing.
-	summary.player_identity = await refreshPlayerIdentity(db, log);
-	return { status: promotion.promoted ? "succeeded" : "partial" };
+	const identity = await playerIdentityOutcome(db, log);
+	summary.player_identity = identity;
+	return { status: promotion.promoted && !("error" in identity) ? "succeeded" : "partial" };
 }
 
 await runCli(() => {
