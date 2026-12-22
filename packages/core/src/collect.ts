@@ -52,8 +52,16 @@ export const TEAMS = [
 	"WPG",
 	"WSH",
 ] as const;
-/** MoneyPuck uses standard NHL abbreviations, while some source datasets use TB/SJ/LA. */
-export const ALIASES: Readonly<Record<string, string>> = { TB: "TBL", SJ: "SJS", LA: "LAK", ANH: "ANA", UTAH: "UTA" };
+/** MoneyPuck uses standard NHL abbreviations, while some source datasets use TB/SJ/LA/MON/NJ. */
+export const ALIASES: Readonly<Record<string, string>> = {
+	TB: "TBL",
+	SJ: "SJS",
+	LA: "LAK",
+	ANH: "ANA",
+	UTAH: "UTA",
+	MON: "MTL",
+	NJ: "NJD",
+};
 /** label -> [MoneyPuck column, per-60 rate?] in output order. */
 export const METRICS: ReadonlyArray<readonly [TeamMetric, string, boolean]> = [
 	["xgf60", "xGoalsFor", true],
@@ -258,7 +266,10 @@ export function parseTeamGames(rows: readonly CsvRow[], team: string, season: st
 			// MoneyPuck team files often have position='Team Level'.
 			continue;
 		}
-		const gameId = r.gameId as string;
+		const gameId = pyStr(r.gameId);
+		if (!/^\d+$/.test(gameId) || !Number.isSafeInteger(Number(gameId))) {
+			throw new ValueError(`Invalid 5v5 game id for ${team}: ${pyStrRepr(gameId)}`);
+		}
 		if (selected.has(gameId)) throw new ValueError(`Duplicate 5v5 row for ${team} game ${gameId}`);
 		const seconds = number(r[timeColumn]);
 		if (!seconds || seconds <= 0) throw new ValueError(`Missing 5v5 TOI for ${team} ${gameId}`);

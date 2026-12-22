@@ -16,7 +16,7 @@ import {
 	saveSettlements,
 	saveVerifiedFinalGames,
 } from "@mainer/db/repo";
-import { persistCapturedBoxscores } from "../persist.ts";
+import { persistCapturedBoxscores, playerIdentityOutcome } from "../persist.ts";
 import { cliSetup, executeRun, type RunHandle, type RunOutcome, runCli } from "../run.ts";
 
 async function backtestRun(run: RunHandle, day: string): Promise<RunOutcome> {
@@ -42,6 +42,7 @@ async function backtestRun(run: RunHandle, day: string): Promise<RunOutcome> {
 	await saveVerifiedFinalGames(db, result.verifiedFinalIds);
 	const ids = await run.flushFetches();
 	const boxscores = await persistCapturedBoxscores(db, ingest.recorder, ids);
+	const identity = await playerIdentityOutcome(db, ingest.ctx.log ?? console.error);
 	Object.assign(summary, {
 		new_archive: inserted.created && result.created ? result.created.slate_date_eastern : null,
 		archive_days: result.archives.length,
@@ -51,8 +52,9 @@ async function backtestRun(run: RunHandle, day: string): Promise<RunOutcome> {
 		settlements_saved: settled.saved,
 		settlements_unmatched: settled.unmatched.length,
 		boxscores,
+		player_identity: identity,
 	});
-	return { status: "succeeded" };
+	return { status: "error" in identity ? "partial" : "succeeded" };
 }
 
 await runCli(() => {

@@ -70,6 +70,7 @@ describe("Pregame archive rows", () => {
 		expect(rows.candidates.map((row) => row.ordinal)).toEqual([0, 1]);
 		expect(rows.candidates[1]).toMatchObject({
 			slateDay: DAY,
+			gameId: 1999020001,
 			team: "TOR",
 			awayTeam: "MTL",
 			homeTeam: "TOR",
@@ -77,6 +78,12 @@ describe("Pregame archive rows", () => {
 			l5Games: null,
 			opponentPercentile: 61.5,
 		});
+	});
+
+	test("a candidate whose game id is not a number is refused", () => {
+		for (const game_id of ["", "abc", "1999020001x", "1e3", "99999999999999999999"]) {
+			expect(() => archiveRows(archive(DAY, [candidate({ game_id })]))).toThrow("Invalid NHL game id");
+		}
 	});
 
 	test("an archive with another schema version is refused", () => {

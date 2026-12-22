@@ -19,11 +19,13 @@ import {
 	getSnapshotByAsOf,
 	insertPregameArchive,
 	loadPregameArchives,
+	loadVerifiedFinalGameIds,
 	recordFetches,
 	saveCollectorSnapshot,
 	saveHobbyBriefing,
 	saveMatchupResearch,
 	saveSettlements,
+	saveVerifiedFinalGames,
 	startRun,
 } from "../src/repo.ts";
 import {
@@ -35,6 +37,7 @@ import {
 	researchCurrent,
 	settlements,
 	sourceFetches,
+	verifiedFinalGames,
 } from "../src/schema.ts";
 import { archive, candidate, feed, game, hobby, settled, snapshot } from "./fixtures.ts";
 
@@ -146,6 +149,9 @@ describe.skipIf(!URL)("Repository against Postgres", () => {
 		await expect(client`UPDATE pregame_archive SET method = 'x' WHERE slate_day = ${day}`.execute()).rejects.toThrow(
 			"pregame archive is immutable",
 		);
+		await expect(client`UPDATE pregame_candidates SET game_id = 1 WHERE slate_day = ${day}`.execute()).rejects.toThrow(
+			"pregame archive is immutable",
+		);
 		await expect(client`DELETE FROM pregame_candidates WHERE slate_day = ${day}`.execute()).rejects.toThrow(
 			"pregame archive is immutable",
 		);
@@ -154,6 +160,20 @@ describe.skipIf(!URL)("Repository against Postgres", () => {
 				source_player_id, market, l10_hits, l10_games)
 				VALUES (${day}, 9, '1', now(), 'MTL', 'MTL', 'TOR', 'Late', '1', 'sog2', 1, 10)`.execute(),
 		).rejects.toThrow("can only be inserted with their archive");
+	});
+
+	test("verified final games keep the documents' text ids over a bigint column", async () => {
+		const ids = ["1998020001", "1998020002"];
+		const numbers = ids.map(Number);
+		try {
+			await db.delete(verifiedFinalGames).where(inArray(verifiedFinalGames.gameId, numbers));
+			expect(await saveVerifiedFinalGames(db, [...ids, ids[0]])).toBe(2);
+			expect(await saveVerifiedFinalGames(db, ids)).toBe(0);
+			expect((await loadVerifiedFinalGameIds(db)).filter((id) => ids.includes(id))).toEqual(ids);
+			await expect(saveVerifiedFinalGames(db, ["abc"])).rejects.toThrow('Invalid NHL game id: "abc"');
+		} finally {
+			await db.delete(verifiedFinalGames).where(inArray(verifiedFinalGames.gameId, numbers));
+		}
 	});
 
 	test("settlements upsert per frozen ordinal and never regress to an earlier through date", async () => {

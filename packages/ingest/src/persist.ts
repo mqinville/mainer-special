@@ -6,26 +6,29 @@
 import { canonical, TEAMS } from "@mainer/core/collect";
 import { readCsvBytes } from "@mainer/core/csv";
 import { toiMinutes } from "@mainer/core/deployment";
+import { typedErrorText } from "@mainer/core/errors";
 import { decodeText } from "@mainer/core/fetcher";
 import { officialGames } from "@mainer/core/official-slate";
+import { matchPlayerIdentities } from "@mainer/core/player-identity";
 import { pyFloat } from "@mainer/core/py";
 import { verifiedGameBoxscore } from "@mainer/core/rolling-pressure";
 import { isFinalState, type LineupProfiles, type OfficialRoster, type SkaterGame } from "@mainer/core/schemas/derived";
 import { type CsvRow, NhlBoxscoreSchema, NhlScoreSchema } from "@mainer/core/schemas/sources";
 import { isIsoDay } from "@mainer/core/time";
-import type { Db } from "@mainer/db/repo";
+import { type Db, gameIdNumber } from "@mainer/db/repo";
 import {
 	games,
 	goalieGameLogs,
 	lineupObservations,
 	playerBoxscoreUsage,
+	playerIdentity,
 	playerSituationalToi,
 	rosters,
 	skaterGameLogs,
 	teamBoxscoreGames,
 	teamGame5v5,
 } from "@mainer/db/schema";
-import { getTableColumns, type SQL, sql } from "drizzle-orm";
+import { eq, getTableColumns, isNotNull, type SQL, sql } from "drizzle-orm";
 import type { PgColumn, PgInsertValue, PgTable } from "drizzle-orm/pg-core";
 import type { FetchRecorder } from "./http.ts";
 
@@ -138,7 +141,7 @@ export function teamGameRows(
 		for (const game of rows) {
 			out.push({
 				team,
-				gameId: game.game_id,
+				gameId: gameIdNumber(game.game_id),
 				gameDate: game.date,
 				season: game.raw.season ?? null,
 				iceTimeSeconds: game.seconds,
@@ -158,10 +161,11 @@ export function teamGameRows(
 }
 
 /**
- * Official boxscore → team totals + per-skater usage. `reconciled` is the
+ * Official boxscore → team totals + per-player usage. `reconciled` is the
  * rolling-pressure verification (final regular-season game whose skater SOG
  * sum equals official team SOG). Usage rows are kept for final games only:
- * in-progress numbers are partial, and missing is never zero.
+ * in-progress numbers are partial, and missing is never zero. A dressed backup
+ * goalie who never entered the game has no usage.
  */
 export function boxscoreRows(
 	payload: unknown,
@@ -198,11 +202,14 @@ export function boxscoreRows(
 			for (const [position, skaters] of [
 				["F", side?.forwards],
 				["D", side?.defense],
+				["G", side?.goalies],
 			] as const) {
-				for (const skater of skaters ?? []) {
+				for (const skater of (skaters ?? []) as readonly Record<string, unknown>[]) {
 					const playerId = skater.playerId;
 					const name = abbrevText(skater.name).trim();
 					if (typeof playerId !== "number" || !Number.isInteger(playerId) || !name) continue;
+					const minutes = toiMinutes(skater.toi);
+					if (position === "G" && minutes === 0) continue;
 					usage.push({
 						gameId: box.id,
 						nhlPlayerId: playerId,
@@ -210,7 +217,7 @@ export function boxscoreRows(
 						name,
 						position,
 						sweaterNumber: count(skater.sweaterNumber),
-						toiMinutes: toiMinutes(skater.toi),
+						toiMinutes: minutes,
 						shifts: count(skater.shifts),
 						shots: count(skater.sog),
 						blocks: count(skater.blockedShots),
@@ -242,11 +249,18 @@ export function situationalRows(url: string, body: Uint8Array, sourceFetchId: nu
 		const situation = row.situation;
 		const gameId = row.gameId ?? "";
 		const playerId = row.playerId ?? "";
-		if (!situation || !SITUATIONS[situation] || !gameId || !/^\d+$/.test(playerId)) continue;
+		if (!situation || !SITUATIONS[situation] || !/^\d+$/.test(gameId) || !/^\d+$/.test(playerId)) continue;
 		if (row.playerTeam !== undefined && row.playerTeam !== team) continue;
 		const seconds = metric(row.icetime);
 		if (seconds === null || seconds < 0 || seconds > 4000) continue;
-		out.push({ gameId, nhlPlayerId: playerId, team, situation, seconds, sourceFetchId });
+		out.push({
+			gameId: gameIdNumber(gameId),
+			nhlPlayerId: Number(playerId),
+			team,
+			situation,
+			seconds,
+			sourceFetchId,
+		});
 	}
 	return out;
 }
@@ -459,6 +473,87 @@ export async function persistCapturedBoxscores(
 		playerBoxscoreUsage.nhlPlayerId,
 	]);
 	return { boxscores, usage: usageCount };
+}
+
+export interface PlayerIdentityCounts {
+	mapped: number;
+	unmatched: number;
+	without_boxscore: number;
+}
+
+/**
+ * Rebuilds `player_identity` from every stored game log and boxscore, so a
+ * mapping that later games contradict disappears. Unmatched players get no row.
+ */
+export async function refreshPlayerIdentity(db: Db, log: (line: string) => void): Promise<PlayerIdentityCounts> {
+	return db.transaction(async (tx) => {
+		await tx.execute(sql`LOCK TABLE ${playerIdentity} IN EXCLUSIVE MODE`);
+		const skaters = await tx
+			.select({
+				source_player_id: skaterGameLogs.sourcePlayerId,
+				date: skaterGameLogs.gameDate,
+				team: skaterGameLogs.team,
+				name: skaterGameLogs.player,
+				position: skaterGameLogs.position,
+			})
+			.from(skaterGameLogs);
+		const goalies = await tx
+			.select({
+				source_player_id: goalieGameLogs.sourcePlayerId,
+				date: goalieGameLogs.gameDate,
+				team: goalieGameLogs.team,
+				name: sql<string>`coalesce(${goalieGameLogs.player}, '')`,
+				position: sql<string>`'G'`,
+			})
+			.from(goalieGameLogs);
+		const official = await tx
+			.select({
+				nhl_player_id: playerBoxscoreUsage.nhlPlayerId,
+				date: sql<string>`${teamBoxscoreGames.gameDate}`,
+				team: playerBoxscoreUsage.team,
+				name: playerBoxscoreUsage.name,
+				position: playerBoxscoreUsage.position,
+			})
+			.from(playerBoxscoreUsage)
+			.innerJoin(teamBoxscoreGames, eq(teamBoxscoreGames.gameId, playerBoxscoreUsage.gameId))
+			.where(isNotNull(teamBoxscoreGames.gameDate));
+
+		const { matches, unmatched, without_boxscore } = matchPlayerIdentities([...skaters, ...goalies], official);
+		await tx.delete(playerIdentity);
+		const mapped = await upsertRows(
+			tx,
+			playerIdentity,
+			matches.map((m) => ({
+				sourcePlayerId: m.source_player_id,
+				nhlPlayerId: m.nhl_player_id,
+				matchedGames: m.matched_games,
+			})),
+			[playerIdentity.sourcePlayerId],
+		);
+		if (unmatched.length) {
+			log(`Player identity: unmatched ${unmatched.map((u) => `${u.name} (${u.source_player_id})`).join(", ")}`);
+		}
+		return { mapped, unmatched: unmatched.length, without_boxscore };
+	});
+}
+
+/**
+ * `refreshPlayerIdentity` for the CLIs: a failure is logged and reported, never
+ * thrown, because a failed snapshot step would skip that day's pregame freeze.
+ * The refresh is one transaction, so the previous map stays in place.
+ */
+export async function playerIdentityOutcome(
+	db: Db,
+	log: (line: string) => void,
+): Promise<PlayerIdentityCounts | { status: "unavailable"; error: string }> {
+	try {
+		return await refreshPlayerIdentity(db, log);
+	} catch (error) {
+		// Drizzle wraps the database's own message in `cause`.
+		const reason = typedErrorText(error instanceof Error && error.cause ? error.cause : error, 500);
+		log(`Player identity: refresh failed, keeping the previous map: ${reason}`);
+		return { status: "unavailable", error: reason };
+	}
 }
 
 /** Every captured `moneypuck_skater_csv` body → player_situational_toi (5on5/5on4 only). */

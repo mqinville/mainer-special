@@ -1,13 +1,21 @@
 import { describe, expect, test } from "bun:test";
 import type { LineupProfiles, SkaterGame } from "@mainer/core/schemas/derived";
 import { createDb } from "@mainer/db/client";
-import { lineupObservations } from "@mainer/db/schema";
-import { eq } from "drizzle-orm";
+import {
+	goalieGameLogs,
+	lineupObservations,
+	playerBoxscoreUsage,
+	playerIdentity,
+	skaterGameLogs,
+	teamBoxscoreGames,
+} from "@mainer/db/schema";
+import { eq, inArray } from "drizzle-orm";
 import {
 	boxscoreRows,
 	gameRows,
 	goalieLogRows,
 	lineupRows,
+	refreshPlayerIdentity,
 	rosterRows,
 	situationalRows,
 	skaterLogRows,
@@ -91,6 +99,34 @@ describe("BoxscoreRows", () => {
 		expect(mapped?.game.homeSog).toBe(19);
 	});
 
+	test("goalies who played get usage without invented skater stats; unused backups get none", () => {
+		const payload = boxscore();
+		const goalie = { sweaterNumber: 35, position: "G", goalsAgainst: 2, saves: 34 };
+		Object.assign(payload.playerByGameStats.homeTeam, {
+			goalies: [
+				{ ...goalie, playerId: 8477465, name: { default: "T. Jarry" }, toi: "59:30" },
+				{ ...goalie, playerId: 8482221, name: { default: "D. Levi" }, toi: "00:00" },
+			],
+		});
+		const goalies = (boxscoreRows(payload, null)?.usage ?? []).filter((u) => u.position === "G");
+		expect(goalies).toEqual([
+			{
+				gameId: 2026020500,
+				nhlPlayerId: 8477465,
+				team: "BOS",
+				name: "T. Jarry",
+				position: "G",
+				sweaterNumber: 35,
+				toiMinutes: 59.5,
+				shifts: null,
+				shots: null,
+				blocks: null,
+				goals: null,
+				sourceFetchId: null,
+			},
+		]);
+	});
+
 	test("in-progress games keep the team row but no partial usage", () => {
 		const mapped = boxscoreRows(boxscore({ gameState: "LIVE" }), null);
 		expect(mapped?.game.state).toBe("LIVE");
@@ -125,12 +161,13 @@ describe("SituationalRows", () => {
 		"abc,2026020500,5on5,800,BOS",
 		"8478001,2026020500,5on5,5000,BOS",
 		"8478002,2026020500,5on5,,BOS",
+		"8478003,bad-id,5on5,700,BOS",
 	].join("\n");
 
 	test("keeps only 5on5/5on4 rows for the file's team with valid seconds", () => {
 		expect(situationalRows(url, encoder.encode(csv), 5)).toEqual([
-			{ gameId: "2026020500", nhlPlayerId: "8478000", team: "BOS", situation: "5on5", seconds: 900, sourceFetchId: 5 },
-			{ gameId: "2026020500", nhlPlayerId: "8478000", team: "BOS", situation: "5on4", seconds: 120, sourceFetchId: 5 },
+			{ gameId: 2026020500, nhlPlayerId: 8478000, team: "BOS", situation: "5on5", seconds: 900, sourceFetchId: 5 },
+			{ gameId: 2026020500, nhlPlayerId: 8478000, team: "BOS", situation: "5on4", seconds: 120, sourceFetchId: 5 },
 		]);
 	});
 
@@ -307,7 +344,7 @@ describe("LogRows", () => {
 		);
 		expect(rows[0]).toMatchObject({
 			team: "BOS",
-			gameId: "2026020500",
+			gameId: 2026020500,
 			gameDate: "2026-12-10",
 			season: "2026",
 			iceTimeSeconds: 3000,
@@ -333,6 +370,60 @@ describe("LogRows", () => {
 });
 
 const DB_URL = process.env.MAINER_DB_TEST_URL;
+
+describe.skipIf(!DB_URL)("RefreshPlayerIdentity (database)", () => {
+	test("maps skaters and goalies, and drops a mapping that a later game contradicts", async () => {
+		const { db, sql } = createDb(DB_URL, 1);
+		const games = [1997020001, 1997020002];
+		const ids = ["test-skater", "test-goalie", "test-unmatched"];
+		const clean = async () => {
+			await db.delete(playerIdentity).where(inArray(playerIdentity.sourcePlayerId, ids));
+			await db.delete(skaterGameLogs).where(inArray(skaterGameLogs.sourcePlayerId, ids));
+			await db.delete(goalieGameLogs).where(inArray(goalieGameLogs.sourcePlayerId, ids));
+			await db.delete(playerBoxscoreUsage).where(inArray(playerBoxscoreUsage.gameId, games));
+			await db.delete(teamBoxscoreGames).where(inArray(teamBoxscoreGames.gameId, games));
+		};
+		const play = async (gameId: number, gameDate: string, skaterNhlId: number) => {
+			await db
+				.insert(teamBoxscoreGames)
+				.values({ gameId, gameDate, state: "OFF", awayTeam: "MTL", homeTeam: "BOS", reconciled: false });
+			const usage = { gameId, team: "MTL" };
+			await db.insert(playerBoxscoreUsage).values([
+				{ ...usage, nhlPlayerId: skaterNhlId, name: "Q. Testskater", position: "F" },
+				{ ...usage, nhlPlayerId: 902, name: "Q. Testgoalie", position: "G" },
+			]);
+			const log = { gameDate, team: "MTL", opponent: "BOS", season: "1996-97" };
+			const stats = { goals: 0, assists: 0, points: 0, shots: 0, blocks: 0 };
+			await db.insert(skaterGameLogs).values([
+				{ ...log, ...stats, sourcePlayerId: ids[0], player: "Quinn Testskater", position: "C" },
+				{ ...log, ...stats, sourcePlayerId: ids[2], player: "Quinn Testabsent", position: "C" },
+			]);
+			await db.insert(goalieGameLogs).values({ ...log, sourcePlayerId: ids[1], player: "Quinn Testgoalie", row: {} });
+		};
+		const stored = async () =>
+			(await db.select().from(playerIdentity).where(inArray(playerIdentity.sourcePlayerId, ids)))
+				.map((row) => [row.sourcePlayerId, row.nhlPlayerId, row.matchedGames])
+				.sort();
+		try {
+			await clean();
+			await play(games[0], "1997-01-01", 901);
+			const lines: string[] = [];
+			const first = await refreshPlayerIdentity(db, (line) => lines.push(line));
+			expect(await stored()).toEqual([
+				["test-goalie", 902, 1],
+				["test-skater", 901, 1],
+			]);
+			expect(lines.join()).toContain("Quinn Testabsent (test-unmatched)");
+			await play(games[1], "1997-01-02", 903);
+			const second = await refreshPlayerIdentity(db, () => {});
+			expect(await stored()).toEqual([["test-goalie", 902, 2]]);
+			expect(second).toEqual({ ...first, mapped: first.mapped - 1, unmatched: first.unmatched + 1 });
+		} finally {
+			await clean();
+			await sql.end();
+		}
+	});
+});
 
 describe.skipIf(!DB_URL)("UpsertRows (database)", () => {
 	test("re-running a lineup upsert is idempotent and keeps the newest observation", async () => {

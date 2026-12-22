@@ -61,6 +61,22 @@ describe("Collector", () => {
 		Shots: "3",
 	};
 
+	test("Montreal and New Jersey provider codes become NHL codes for team and opponent", () => {
+		const parsed = parseSkaters(
+			[
+				{ ...single, Team: "MON", Opp: "NJ" },
+				{ ...single, ID: "2", Team: "NJ", Opp: "MON" },
+			],
+			"2026-27",
+			"2026-11-15",
+		);
+		expect(parsed.map((r) => [r.team, r.opponent])).toEqual([
+			["MTL", "NJD"],
+			["NJD", "MTL"],
+		]);
+		expect(playerWindows(parsed).map((p) => p.latest_team)).toEqual(["MTL", "NJD"]);
+	});
+
 	test("duplicate rejected", () => {
 		expect(() => parseSkaters([single, single], "2026-27", "2026-11-15")).toThrow(ValueError);
 		expect(() => parseSkaters([single, single], "2026-27", "2026-11-15")).toThrow(/Duplicate/);
@@ -101,24 +117,33 @@ describe("Collector", () => {
 		expect(teamWindow(games.slice(0, 4), 5)).toBeNull();
 	});
 
+	const teamRow: CsvRow = {
+		gameId: "2026020010",
+		gameDate: "20261014",
+		season: "2026",
+		situation: "5on5",
+		position: "Team Level",
+		icetime: "3000",
+		xGoalsFor: "2",
+		xGoalsAgainst: "1",
+		shotAttemptsFor: "40",
+		shotAttemptsAgainst: "30",
+		unblockedShotAttemptsFor: "30",
+		unblockedShotAttemptsAgainst: "20",
+		highDangerShotsFor: "5",
+		highDangerShotsAgainst: "3",
+	};
+
 	test("player style icetime alias", () => {
-		const row: CsvRow = {
-			gameId: "2026020010",
-			gameDate: "20261014",
-			season: "2026",
-			situation: "5on5",
-			position: "Team Level",
-			icetime: "3000",
-			xGoalsFor: "2",
-			xGoalsAgainst: "1",
-			shotAttemptsFor: "40",
-			shotAttemptsAgainst: "30",
-			unblockedShotAttemptsFor: "30",
-			unblockedShotAttemptsAgainst: "20",
-			highDangerShotsFor: "5",
-			highDangerShotsAgainst: "3",
-		};
-		const games = parseTeamGames([row], "ANA", "2026", "2026-11-15");
+		const games = parseTeamGames([teamRow], "ANA", "2026", "2026-11-15");
 		expect(games[0].seconds).toBe(3000);
+	});
+
+	test("a malformed 5v5 game id is a ValueError, so only that team becomes unavailable", () => {
+		for (const gameId of ["", "abc", "2026020010.0", "99999999999999999999"]) {
+			const parse = () => parseTeamGames([{ ...teamRow, gameId }], "ANA", "2026", "2026-11-15");
+			expect(parse).toThrow(ValueError);
+			expect(parse).toThrow("Invalid 5v5 game id for ANA");
+		}
 	});
 });

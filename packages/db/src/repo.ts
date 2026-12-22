@@ -387,6 +387,13 @@ export async function getCurrentResearch(
 
 // ---------------------------------------------------------------- pregame archive (immutable)
 
+/** Documents carry game ids as text, the tables as bigint; anything but a plain number is refused. */
+export function gameIdNumber(value: string): number {
+	const id = /^\d+$/.test(value) ? Number(value) : Number.NaN;
+	if (!Number.isSafeInteger(id)) throw new ValueError(`Invalid NHL game id: ${JSON.stringify(value)}`);
+	return id;
+}
+
 export function archiveRows(archive: PregameArchive) {
 	const payload = validate(PregameArchiveSchema, archive, "pregame archive");
 	const day = payload.slate_date_eastern;
@@ -403,7 +410,7 @@ export function archiveRows(archive: PregameArchive) {
 		candidates: payload.candidates.map((candidate, ordinal) => ({
 			slateDay: day,
 			ordinal,
-			gameId: candidate.game_id,
+			gameId: gameIdNumber(candidate.game_id),
 			startUtc: candidate.start_utc,
 			team: candidate.team,
 			awayTeam: candidate.away,
@@ -458,7 +465,7 @@ export async function loadVerifiedFinalGameIds(db: Db): Promise<string[]> {
 		.select({ gameId: verifiedFinalGames.gameId })
 		.from(verifiedFinalGames)
 		.orderBy(asc(verifiedFinalGames.gameId));
-	return rows.map((row) => row.gameId);
+	return rows.map((row) => String(row.gameId));
 }
 
 /**
@@ -467,7 +474,7 @@ export async function loadVerifiedFinalGameIds(db: Db): Promise<string[]> {
  * Returns how many ids were new.
  */
 export async function saveVerifiedFinalGames(db: Db, ids: Iterable<string>): Promise<number> {
-	const unique = [...new Set(ids)];
+	const unique = [...new Set(Array.from(ids, gameIdNumber))];
 	if (!unique.length) return 0;
 	const inserted = await db
 		.insert(verifiedFinalGames)
@@ -480,7 +487,7 @@ export async function saveVerifiedFinalGames(db: Db, ids: Iterable<string>): Pro
 export interface CandidateKey {
 	slateDay: string;
 	ordinal: number;
-	gameId: string;
+	gameId: number;
 	team: string;
 	sourcePlayerId: string;
 	market: string;
@@ -492,7 +499,7 @@ export interface MatchedSettlement {
 	entry: SettledEntry;
 }
 
-const candidateKey = (day: string, gameId: string, team: string, sourcePlayerId: string, market: string) =>
+const candidateKey = (day: string, gameId: number, team: string, sourcePlayerId: string, market: string) =>
 	JSON.stringify([day, gameId, team, sourcePlayerId, market]);
 
 /**
@@ -519,7 +526,13 @@ export function matchSettlementOrdinals(
 	const matched: MatchedSettlement[] = [];
 	const unmatched: SettledEntry[] = [];
 	for (const entry of results) {
-		const key = candidateKey(entry.slate_date_eastern, entry.game_id, entry.team, entry.source_player_id, entry.market);
+		const key = candidateKey(
+			entry.slate_date_eastern,
+			gameIdNumber(entry.game_id),
+			entry.team,
+			entry.source_player_id,
+			entry.market,
+		);
 		const ordinal = queues.get(key)?.shift();
 		if (ordinal === undefined) unmatched.push(entry);
 		else matched.push({ slateDay: entry.slate_date_eastern, ordinal, entry });
