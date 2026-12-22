@@ -61,6 +61,22 @@ describe("Collector", () => {
 		Shots: "3",
 	};
 
+	test("Montreal and New Jersey provider codes become NHL codes for team and opponent", () => {
+		const parsed = parseSkaters(
+			[
+				{ ...single, Team: "MON", Opp: "NJ" },
+				{ ...single, ID: "2", Team: "NJ", Opp: "MON" },
+			],
+			"2026-27",
+			"2026-11-15",
+		);
+		expect(parsed.map((r) => [r.team, r.opponent])).toEqual([
+			["MTL", "NJD"],
+			["NJD", "MTL"],
+		]);
+		expect(playerWindows(parsed).map((p) => p.latest_team)).toEqual(["MTL", "NJD"]);
+	});
+
 	test("duplicate rejected", () => {
 		expect(() => parseSkaters([single, single], "2026-27", "2026-11-15")).toThrow(ValueError);
 		expect(() => parseSkaters([single, single], "2026-27", "2026-11-15")).toThrow(/Duplicate/);

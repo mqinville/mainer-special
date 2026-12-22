@@ -43,14 +43,6 @@ export interface PlayerIdentityResult {
 	without_boxscore: number;
 }
 
-/** Provider codes `canonical` does not translate (it is pinned by the golden baselines). */
-const PROVIDER_TEAMS: Readonly<Record<string, string>> = { MON: "MTL", NJ: "NJD" };
-
-function providerTeam(team: string): string {
-	const code = canonical(team);
-	return PROVIDER_TEAMS[code] ?? code;
-}
-
 function positionGroup(position: string): PositionGroup | null {
 	if (position === "D" || position === "G") return position;
 	return /^[CWLRF]/.test(position) ? "F" : null;
@@ -93,7 +85,7 @@ export function matchPlayerIdentities(
 	});
 	const providerByName = groupBy(provider, (p) => {
 		const name = nameKey(p.name, FULL_NAME);
-		return name && `${gameKey(p.date, providerTeam(p.team))}|${name}`;
+		return name && `${gameKey(p.date, canonical(p.team))}|${name}`;
 	});
 
 	const rejectedSources = new Set<string>();
@@ -143,7 +135,7 @@ export function matchPlayerIdentities(
 	const unmatched = new Map<string, string>();
 	for (const p of provider) {
 		seen.add(p.source_player_id);
-		if (!mapped.has(p.source_player_id) && covered.has(gameKey(p.date, providerTeam(p.team)))) {
+		if (!mapped.has(p.source_player_id) && covered.has(gameKey(p.date, canonical(p.team)))) {
 			unmatched.set(p.source_player_id, p.name);
 		}
 	}

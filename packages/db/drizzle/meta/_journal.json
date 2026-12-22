@@ -36,6 +36,13 @@
       "when": 1797894857488,
       "tag": "0004_player_identity_revoke",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797903160427,
+      "tag": "0005_game_log_team_codes",
+      "breakpoints": true
     }
   ]
 }

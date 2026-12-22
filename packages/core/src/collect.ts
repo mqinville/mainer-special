@@ -52,8 +52,16 @@ export const TEAMS = [
 	"WPG",
 	"WSH",
 ] as const;
-/** MoneyPuck uses standard NHL abbreviations, while some source datasets use TB/SJ/LA. */
-export const ALIASES: Readonly<Record<string, string>> = { TB: "TBL", SJ: "SJS", LA: "LAK", ANH: "ANA", UTAH: "UTA" };
+/** MoneyPuck uses standard NHL abbreviations, while some source datasets use TB/SJ/LA/MON/NJ. */
+export const ALIASES: Readonly<Record<string, string>> = {
+	TB: "TBL",
+	SJ: "SJS",
+	LA: "LAK",
+	ANH: "ANA",
+	UTAH: "UTA",
+	MON: "MTL",
+	NJ: "NJD",
+};
 /** label -> [MoneyPuck column, per-60 rate?] in output order. */
 export const METRICS: ReadonlyArray<readonly [TeamMetric, string, boolean]> = [
 	["xgf60", "xGoalsFor", true],

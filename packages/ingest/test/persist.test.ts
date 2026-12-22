@@ -392,7 +392,7 @@ describe.skipIf(!DB_URL)("RefreshPlayerIdentity (database)", () => {
 				{ ...usage, nhlPlayerId: skaterNhlId, name: "Q. Testskater", position: "F" },
 				{ ...usage, nhlPlayerId: 902, name: "Q. Testgoalie", position: "G" },
 			]);
-			const log = { gameDate, team: "MON", opponent: "BOS", season: "1996-97" };
+			const log = { gameDate, team: "MTL", opponent: "BOS", season: "1996-97" };
 			const stats = { goals: 0, assists: 0, points: 0, shots: 0, blocks: 0 };
 			await db.insert(skaterGameLogs).values([
 				{ ...log, ...stats, sourcePlayerId: ids[0], player: "Quinn Testskater", position: "C" },

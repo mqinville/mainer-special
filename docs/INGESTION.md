@@ -38,6 +38,7 @@ Every run also writes:
 - `player_identity` maps the game-log provider's `source_player_id` to the NHL player id. Each run rebuilds it from every stored game log and boxscore, so it needs `ingest:snapshot` (the only writer of the game logs) to have run first.
   - NHL boxscores shorten given names (`Z. Werenski`), so a match is first initial + full surname, same team and date, same position group (forward, defense, goalie), one-to-one.
   - Teammates with the same initial and surname, and ids whose games point at different players, stay unmapped. An unmapped player has **no row**: use a `left join` and treat a missing `nhl_player_id` as unavailable.
+- Both game-log tables store NHL team codes: the provider's `MON`, `NJ`, `TB`, `SJ`, `LA` and `ANH` are translated on ingest. Only `goalie_game_logs.row` keeps the provider's own text.
 - `player_boxscore_usage` includes goalies who played (`position` `G`); the boxscore has no shifts, shots, blocks or goals for them, so those are `null`.
 
 ```sql
@@ -140,4 +141,4 @@ The `2026-11-20` fixture records only the NHL score response, so only `ingest:sl
 To reset the main local database instead: `bunx supabase db reset && bun run db:migrate && bun run db:import`.
 
 ## Fixtures
-`packages/core/fixtures/<day>/` holds `manifest.json` (URL → recorded response), `responses/*.gz`, `inputs/` (for example, the coaching library as recorded) and `expected/*.json.gz` (the legacy Python pipeline's output over the same bytes). The two recorded days (`2026-12-13`, `2026-11-20`) are **frozen parity baselines**: the recorder replayed the Python pipeline, which was removed at cutover, so no new day can be recorded. Under replay the clock is frozen at `recorded_at_utc` and politeness sleeps are skipped.
+`packages/core/fixtures/<day>/` holds `manifest.json` (URL → recorded response), `responses/*.gz`, `inputs/` (for example, the coaching library as recorded) and `expected/*.json.gz` (the legacy Python pipeline's output over the same bytes, corrected for the `MON→MTL` and `NJ→NJD` team aliases it lacked). The two recorded days (`2026-12-13`, `2026-11-20`) are **frozen parity baselines**: the recorder replayed the Python pipeline, which was removed at cutover, so no new day can be recorded. Under replay the clock is frozen at `recorded_at_utc` and politeness sleeps are skipped.
