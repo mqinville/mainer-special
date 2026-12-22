@@ -84,10 +84,11 @@ async function slateRun(run: RunHandle, day: string, coachingLibrary: CoachingLi
 	}
 	summary.boxscores = await persistCapturedBoxscores(db, ingest.recorder, ids);
 	summary.situational_rows = await persistCapturedSituational(db, ingest.recorder, ids);
-	summary.player_identity = await refreshPlayerIdentity(db, log);
 
 	const promotion = await promotionOutcome(() => saveHobbyBriefing(db, runId, briefing), log);
 	summary.briefing_promoted = promotion.promoted;
+	// The briefing does not use the map: a failed refresh fails the run, never the briefing.
+	summary.player_identity = await refreshPlayerIdentity(db, log);
 	return { status: promotion.promoted ? "succeeded" : "partial" };
 }
 
